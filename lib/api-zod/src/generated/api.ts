@@ -14,3 +14,26 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Send a travel query and get AI itinerary + voice response
+ */
+export const SendChatBody = zod.object({
+  message: zod.string().describe("The user's travel query"),
+  personality: zod
+    .enum(["chill-friend", "history-guide", "budget-planner", "local-expert"])
+    .describe("Travel guide personality mode"),
+});
+
+export const SendChatResponse = zod.object({
+  text: zod.string().describe("AI-generated travel itinerary text"),
+  audioBase64: zod
+    .string()
+    .nullable()
+    .describe(
+      "Base64-encoded MP3 audio from ElevenLabs TTS, or null if voice failed",
+    ),
+  voiceFailed: zod
+    .boolean()
+    .describe("True if voice generation failed (text still available)"),
+});

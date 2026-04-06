@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: chat
+    description: Travel AI chat operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /chat:
+    post:
+      operationId: sendChat
+      tags: [chat]
+      summary: Send a travel query and get AI itinerary + voice response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: AI itinerary text and audio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +67,41 @@ components:
       required:
         - status
 
+    ChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          description: The user's travel query
+        personality:
+          type: string
+          enum: [chill-friend, history-guide, budget-planner, local-expert]
+          description: Travel guide personality mode
+      required:
+        - message
+        - personality
+
+    ChatResponse:
+      type: object
+      properties:
+        text:
+          type: string
+          description: AI-generated travel itinerary text
+        audioBase64:
+          type: ["string", "null"]
+          description: Base64-encoded MP3 audio from ElevenLabs TTS, or null if voice failed
+        voiceFailed:
+          type: boolean
+          description: True if voice generation failed (text still available)
+      required:
+        - text
+        - audioBase64
+        - voiceFailed
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

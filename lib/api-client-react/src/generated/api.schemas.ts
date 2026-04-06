@@ -8,3 +8,39 @@
 export interface HealthStatus {
   status: string;
 }
+
+/**
+ * Travel guide personality mode
+ */
+export type ChatRequestPersonality =
+  (typeof ChatRequestPersonality)[keyof typeof ChatRequestPersonality];
+
+export const ChatRequestPersonality = {
+  "chill-friend": "chill-friend",
+  "history-guide": "history-guide",
+  "budget-planner": "budget-planner",
+  "local-expert": "local-expert",
+} as const;
+
+export interface ChatRequest {
+  /** The user's travel query */
+  message: string;
+  /** Travel guide personality mode */
+  personality: ChatRequestPersonality;
+}
+
+export interface ChatResponse {
+  /** AI-generated travel itinerary text */
+  text: string;
+  /**
+   * Base64-encoded MP3 audio from ElevenLabs TTS, or null if voice failed
+   * @nullable
+   */
+  audioBase64: string | null;
+  /** True if voice generation failed (text still available) */
+  voiceFailed: boolean;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
