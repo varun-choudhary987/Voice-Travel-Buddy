@@ -1,11 +1,6 @@
 import { logger } from "./logger";
 
-const VOICE_IDS: Record<string, string> = {
-  "chill-friend": "21m00Tcm4TlvDq8ikWAM",
-  "history-guide": "pNInz6obpgDQGcFmaJgB",
-  "budget-planner": "TxGEqnHWrfWFTfGW9XjX",
-  "local-expert": "ErXwobaYiN019PkySvjV",
-};
+const VOICE_ID = "XpvVfgKROLnF8kuThsmD";
 
 export async function textToSpeechBase64(
   text: string,
@@ -17,11 +12,9 @@ export async function textToSpeechBase64(
     return null;
   }
 
-  const voiceId = VOICE_IDS[personality] ?? VOICE_IDS["chill-friend"];
-
   try {
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`,
       {
         method: "POST",
         headers: {
