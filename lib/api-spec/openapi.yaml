@@ -146,6 +146,9 @@ components:
         mapUrl:
           type: ["string", "null"]
           description: Google Maps embed URL for the destination
+        roadmapImage:
+          type: ["string", "null"]
+          description: AI-generated travel roadmap image showing where to go and where to avoid
       required:
         - text
         - audioBase64
@@ -154,6 +157,7 @@ components:
         - travelInfo
         - images
         - mapUrl
+        - roadmapImage
 
     ErrorResponse:
       type: object

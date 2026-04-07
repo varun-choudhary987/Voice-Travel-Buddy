@@ -24,6 +24,7 @@ type Message = {
   travelInfo?: TravelInfo | null;
   images?: string[];
   mapUrl?: string | null;
+  roadmapImage?: string | null;
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -471,6 +472,26 @@ function RichResponseCard({ msg, audio, msgP }: {
                 {/* Travel info */}
                 {msg.travelInfo && <TravelInfoBlock info={msg.travelInfo} location={msg.location!} />}
 
+                {/* AI Roadmap image */}
+                {msg.roadmapImage && (
+                  <div className="rounded-xl overflow-hidden border border-border/50 shadow-sm">
+                    <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-emerald-50 to-rose-50 dark:from-emerald-950/30 dark:to-rose-950/30 border-b border-border/40">
+                      <span className="text-base">🗺</span>
+                      <span className="font-semibold text-sm">AI Travel Roadmap</span>
+                      <div className="ml-auto flex items-center gap-3 text-[10px] font-semibold">
+                        <span className="flex items-center gap-1 text-emerald-600"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> Go Here</span>
+                        <span className="flex items-center gap-1 text-rose-600"><span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" /> Avoid</span>
+                      </div>
+                    </div>
+                    <img
+                      src={msg.roadmapImage}
+                      alt={`Travel roadmap for ${msg.location}`}
+                      className="w-full object-cover"
+                      onError={e => { (e.target as HTMLImageElement).parentElement!.style.display = "none"; }}
+                    />
+                  </div>
+                )}
+
                 {/* Image gallery */}
                 {msg.images && msg.images.length > 1 && (
                   <ImageGallery images={msg.images} location={msg.location!} />
@@ -554,7 +575,7 @@ export default function Home() {
       onSuccess: (data) => {
         if (data.location) lastLocationRef.current = data.location;
         const msgId = (Date.now() + 1).toString();
-        const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality: newId, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl };
+        const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality: newId, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl, roadmapImage: data.roadmapImage };
         setMessages(prev => [...prev, aiMsg]);
         if (data.audioBase64 && !data.voiceFailed) audio.play(data.audioBase64, msgId);
       },
@@ -611,7 +632,7 @@ export default function Home() {
       onSuccess: (data) => {
         if (data.location) lastLocationRef.current = data.location;
         const msgId = (Date.now() + 1).toString();
-        const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl };
+        const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl, roadmapImage: data.roadmapImage };
         setMessages(prev => [...prev, aiMsg]);
         if (data.audioBase64 && !data.voiceFailed) audio.play(data.audioBase64, msgId);
       },

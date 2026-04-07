@@ -31,4 +31,9 @@ export interface ChatResponse {
    * @nullable
    */
   mapUrl: string | null;
+  /**
+   * AI-generated travel roadmap image showing where to go and where to avoid
+   * @nullable
+   */
+  roadmapImage: string | null;
 }

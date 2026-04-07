@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { SendChatBody, SendChatResponse } from "@workspace/api-zod";
 import { textToSpeechBase64 } from "../lib/voice";
-import { generateLocationImages } from "../lib/images";
+import { generateLocationImages, generateRoadmapImage } from "../lib/images";
 
 const TravelInfoSchema = (SendChatResponse.shape.travelInfo as any).options[0];
 
@@ -117,15 +117,17 @@ If the user's query is not about a specific travel destination, set location to 
     voiceSummary = rawContent;
   }
 
-  /* ── Images + Map + TTS — run in parallel ───────────────────── */
+  /* ── Images + Map + TTS + Roadmap — run in parallel ─────────── */
   const mapUrl = location ? buildMapUrl(location) : null;
   const isMapMode = personality === "map-mode";
 
-  const [images, audioBase64] = await Promise.all([
+  const [images, audioBase64, roadmapImage] = await Promise.all([
     // Skip image generation in map mode — the map is the hero
     !isMapMode && location ? generateLocationImages(location) : Promise.resolve([]),
     // Skip TTS in map mode for a faster response
     !isMapMode ? textToSpeechBase64(voiceSummary, personality) : Promise.resolve(null),
+    // Always generate a roadmap image for any valid destination
+    location ? generateRoadmapImage(location) : Promise.resolve(null),
   ]);
 
   /* ── Response ────────────────────────────────────────────────── */
@@ -137,6 +139,7 @@ If the user's query is not about a specific travel destination, set location to 
     travelInfo,
     images,
     mapUrl,
+    roadmapImage: roadmapImage ?? null,
   });
 
   res.json(responsePayload);

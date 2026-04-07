@@ -1,42 +1,50 @@
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const IMAGEN_URL = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict?key=${GEMINI_API_KEY}`;
+const GEMINI_IMG_URL = (key: string) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${key}`;
 
 const IMAGE_PROMPTS = (location: string) => [
-  `Professional travel photography of ${location}, stunning landscape, golden hour, cinematic, ultra-realistic, 4k`,
-  `${location} iconic landmarks and architecture, travel magazine cover photo, blue sky, vivid colors`,
-  `${location} local streets and culture, vibrant atmosphere, people, markets, authentic travel photography`,
-  `${location} scenic nature panorama, breathtaking vistas, lush, serene, travel destination`,
+  `Stunning travel photography of ${location}, breathtaking landscape, golden hour lighting, ultra-realistic, cinematic 4K quality`,
+  `${location} iconic landmarks and architecture, travel magazine cover style, vivid colors, bright blue sky`,
+  `${location} vibrant local streets, markets and culture, authentic atmosphere, people, warm tones`,
+  `${location} scenic nature panorama, lush greenery, serene vistas, aerial perspective`,
 ];
 
-type ImagenResponse = {
-  predictions?: { bytesBase64Encoded?: string; mimeType?: string }[];
-  error?: { message?: string };
-};
+const ROADMAP_PROMPT = (location: string) =>
+  `Create a bright, colorful illustrated travel infographic for ${location} shaped like a visual roadmap guide. ` +
+  `Design a stylized top-down illustrated map showing the destination. ` +
+  `Mark must-visit tourist spots and safe recommended areas with large green checkmark pins and green labels. ` +
+  `Mark unsafe areas, tourist trap zones, and places to avoid with red X markers and red warning labels. ` +
+  `Draw a clear dotted travel route connecting the top 5 recommended spots in order. ` +
+  `Add small cute icons for food spots, cultural sites, nature areas, and budget tips. ` +
+  `Include a legend box: green pin = GO HERE, red X = AVOID. ` +
+  `Style: colorful modern illustrated travel poster infographic, clean lines, white background, vibrant flat-design illustration. ` +
+  `Make it look like a professional travel guide infographic that a tourist would actually use.`;
 
-async function generateOne(prompt: string): Promise<string | null> {
+async function generateWithGemini(prompt: string, key: string): Promise<string | null> {
   try {
-    const res = await fetch(IMAGEN_URL, {
+    const res = await fetch(GEMINI_IMG_URL(key), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        instances: [{ prompt }],
-        parameters: { sampleCount: 1, aspectRatio: "16:9", safetyFilterLevel: "block_only_high" },
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
       }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(30_000),
     });
 
     if (!res.ok) {
       const err = await res.text();
-      console.error(`Imagen API error (${res.status}):`, err.slice(0, 200));
+      console.error(`Gemini image API error (${res.status}):`, err.slice(0, 300));
       return null;
     }
 
-    const data: ImagenResponse = await res.json();
-    const b64 = data.predictions?.[0]?.bytesBase64Encoded;
-    const mime = data.predictions?.[0]?.mimeType ?? "image/png";
-    return b64 ? `data:${mime};base64,${b64}` : null;
+    const data = await res.json();
+    const parts: any[] = data.candidates?.[0]?.content?.parts ?? [];
+    const imgPart = parts.find((p) => p.inlineData?.mimeType?.startsWith("image/"));
+    if (!imgPart?.inlineData) return null;
+    return `data:${imgPart.inlineData.mimeType};base64,${imgPart.inlineData.data}`;
   } catch (err) {
-    console.error("Imagen generation failed:", (err as Error).message);
+    console.error("Gemini image generation failed:", (err as Error).message);
     return null;
   }
 }
@@ -46,8 +54,12 @@ export async function generateLocationImages(location: string): Promise<string[]
     console.warn("GEMINI_API_KEY not set — skipping image generation");
     return [];
   }
-
   const prompts = IMAGE_PROMPTS(location);
-  const results = await Promise.all(prompts.map(generateOne));
+  const results = await Promise.all(prompts.map((p) => generateWithGemini(p, GEMINI_API_KEY)));
   return results.filter((r): r is string => r !== null);
+}
+
+export async function generateRoadmapImage(location: string): Promise<string | null> {
+  if (!GEMINI_API_KEY) return null;
+  return generateWithGemini(ROADMAP_PROMPT(location), GEMINI_API_KEY);
 }

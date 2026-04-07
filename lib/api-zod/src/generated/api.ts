@@ -69,4 +69,10 @@ export const SendChatResponse = zod.object({
     .string()
     .nullable()
     .describe("Google Maps embed URL for the destination"),
+  roadmapImage: zod
+    .string()
+    .nullable()
+    .describe(
+      "AI-generated travel roadmap image showing where to go and where to avoid",
+    ),
 });
