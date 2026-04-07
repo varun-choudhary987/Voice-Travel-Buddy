@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 ═══════════════════════════════════════════════════════════════ */
 type Message = {
   id: string;
-  role: "user" | "assistant";
+  role: "user" | "assistant" | "system";
   text: string;
   personality?: ChatRequestPersonality;
   audioBase64?: string | null;
@@ -59,6 +59,13 @@ const LOADING_STAGES = [
   { icon: "🖼", text: "Curating photos & map…" },
   { icon: "🎙", text: "Preparing your voice guide…" },
 ];
+
+const AUTO_QUERIES: Record<ChatRequestPersonality, (loc: string) => string> = {
+  "chill-friend":   (loc) => `Give me a fun and relaxed travel guide for ${loc}`,
+  "history-guide":  (loc) => `Tell me about the history and cultural significance of ${loc}`,
+  "budget-planner": (loc) => `What's the complete budget breakdown and money-saving tips for visiting ${loc}?`,
+  "local-expert":   (loc) => `What are the hidden gems, secret spots, and local insider tips for ${loc}?`,
+};
 
 /* ═══════════════════════════════════════════════════════════════
    Itinerary formatter (markdown → React)
@@ -491,12 +498,39 @@ export default function Home() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const loadingTimerRef = useRef<any>(null);
+  const lastLocationRef = useRef<string | null>(null);
   const { toast } = useToast();
   const sendChat = useSendChat();
   const audio = useAudioPlayer();
 
   const activePersonality = PERSONALITIES.find(p => p.id === personality)!;
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  /* ── Switch personality with auto-query ──────────────────── */
+  const switchPersonality = (newId: ChatRequestPersonality) => {
+    if (newId === personality || sendChat.isPending) return;
+    setPersonality(newId);
+    const loc = lastLocationRef.current;
+    if (!loc) return;
+    const p = PERSONALITIES.find(x => x.id === newId)!;
+    const query = AUTO_QUERIES[newId](loc);
+    setMessages(prev => [...prev, {
+      id: `sys-${Date.now()}`,
+      role: "system",
+      text: `${p.emoji} Switched to ${p.label} · ${loc}`,
+    }]);
+    setInputValue(""); audio.stop();
+    sendChat.mutate({ data: { message: query, personality: newId } }, {
+      onSuccess: (data) => {
+        if (data.location) lastLocationRef.current = data.location;
+        const msgId = (Date.now() + 1).toString();
+        const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality: newId, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl };
+        setMessages(prev => [...prev, aiMsg]);
+        if (data.audioBase64 && !data.voiceFailed) audio.play(data.audioBase64, msgId);
+      },
+      onError: () => toast({ title: "Something went wrong", description: "Could not get a response. Please try again.", variant: "destructive" }),
+    });
+  };
 
   /* ── Loading stage cycle ─────────────────────────────────── */
   useEffect(() => {
@@ -545,6 +579,7 @@ export default function Home() {
     setInputValue(""); audio.stop();
     sendChat.mutate({ data: { message: trimmed, personality } }, {
       onSuccess: (data) => {
+        if (data.location) lastLocationRef.current = data.location;
         const msgId = (Date.now() + 1).toString();
         const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl };
         setMessages(prev => [...prev, aiMsg]);
@@ -596,7 +631,7 @@ export default function Home() {
           {PERSONALITIES.map(p => {
             const active = personality === p.id;
             return (
-              <button key={p.id} onClick={() => setPersonality(p.id)} className={cn("w-full flex items-center gap-3 p-3 rounded-2xl text-left transition-all duration-200 border", active ? `${p.activeBorder} bg-card shadow-sm` : "border-transparent hover:border-border/50 hover:bg-card/60 opacity-70 hover:opacity-100")}>
+              <button key={p.id} onClick={() => switchPersonality(p.id)} disabled={sendChat.isPending} className={cn("w-full flex items-center gap-3 p-3 rounded-2xl text-left transition-all duration-200 border disabled:opacity-50 disabled:cursor-not-allowed", active ? `${p.activeBorder} bg-card shadow-sm` : "border-transparent hover:border-border/50 hover:bg-card/60 opacity-70 hover:opacity-100")}>
                 <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", p.iconBg)}>
                   <span className="text-lg">{p.emoji}</span>
                 </div>
@@ -621,7 +656,7 @@ export default function Home() {
             {PERSONALITIES.map(p => {
               const active = personality === p.id;
               return (
-                <button key={p.id} onClick={() => setPersonality(p.id)} className={cn("shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all", active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border/50 text-muted-foreground")}>
+                <button key={p.id} onClick={() => switchPersonality(p.id)} disabled={sendChat.isPending} className={cn("shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all disabled:opacity-50 disabled:cursor-not-allowed", active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border/50 text-muted-foreground")}>
                   <span>{p.emoji}</span>{p.label}
                 </button>
               );
@@ -659,6 +694,15 @@ export default function Home() {
             {/* Messages */}
             {messages.map(msg => {
               const msgP = PERSONALITIES.find(p => p.id === msg.personality);
+              if (msg.role === "system") {
+                return (
+                  <div key={msg.id} className="flex items-center gap-3 py-1 msg-in">
+                    <div className="flex-1 h-px bg-border/40" />
+                    <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap px-1">{msg.text}</span>
+                    <div className="flex-1 h-px bg-border/40" />
+                  </div>
+                );
+              }
               if (msg.role === "user") {
                 return (
                   <div key={msg.id} className="flex flex-row-reverse gap-2.5 msg-in">
