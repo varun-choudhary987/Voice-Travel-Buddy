@@ -20,6 +20,7 @@ export const ChatRequestPersonality = {
   "history-guide": "history-guide",
   "budget-planner": "budget-planner",
   "local-expert": "local-expert",
+  "map-mode": "map-mode",
 } as const;
 
 export interface ChatRequest {
@@ -56,13 +57,19 @@ export interface ChatResponse {
   audioBase64: string | null;
   /** True if voice generation failed (text still available) */
   voiceFailed: boolean;
-  /** Extracted location/destination name */
+  /**
+   * Extracted location/destination name
+   * @nullable
+   */
   location: string | null;
   /** Structured travel information for the destination */
   travelInfo: TravelInfo | null;
   /** Image URLs related to the destination */
   images: string[];
-  /** Google Maps embed URL for the destination */
+  /**
+   * Google Maps embed URL for the destination
+   * @nullable
+   */
   mapUrl: string | null;
 }
 

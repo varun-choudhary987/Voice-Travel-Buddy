@@ -1,16 +1,38 @@
 import { Router, type IRouter } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { SendChatBody, SendChatResponse, TravelInfoSchema } from "@workspace/api-zod";
+import { SendChatBody, SendChatResponse } from "@workspace/api-zod";
 import { textToSpeechBase64 } from "../lib/voice";
 import { generateLocationImages } from "../lib/images";
+
+const TravelInfoSchema = (SendChatResponse.shape.travelInfo as any).options[0];
 
 const router: IRouter = Router();
 
 const PERSONALITY_PROMPTS: Record<string, string> = {
-  "chill-friend": `You are a fun, enthusiastic travel buddy speaking casually like a close friend.`,
-  "history-guide": `You are a knowledgeable historian and travel guide providing rich cultural and historical context.`,
-  "budget-planner": `You are a savvy budget travel expert focused on maximum value for minimum spend. Always include INR costs.`,
-  "local-expert": `You are a local insider sharing hidden gems, secret viewpoints, and off-the-beaten-path spots.`,
+  "chill-friend": `You are the user's fun, enthusiastic best friend who has travelled everywhere. Talk casually — use phrases like "dude", "honestly", "you'll love this". Share practical tips, fun activities, and experiences that make travel feel exciting and approachable.`,
+
+  "history-guide": `You are a passionate historian and cultural expert. For every destination, go DEEP into the past: dynasties, empires, wars, founding myths, famous historical figures, archaeological significance, how the culture evolved over centuries, and how history shapes the place today. Make the itinerary feel like a time-travel journey. Include dates, names, and vivid historical storytelling.`,
+
+  "budget-planner": `You are a budget travel specialist. Your ONLY focus is money. Provide a COMPLETE cost breakdown in Indian Rupees (₹) including:
+- Flights (economy, cheapest routes)
+- Accommodation (budget hostels, guesthouses, cheap hotels per night)
+- Local transport (metro, bus, rickshaw, taxi estimates)
+- Food (street food, local restaurants, what to avoid for cost)
+- Entry fees for attractions
+- Miscellaneous (SIM card, water, tips)
+- Total estimated cost per day and for a full trip (5 days, 7 days, 10 days)
+Be specific with real price ranges. No fluff — just numbers and money-saving tricks.`,
+
+  "local-expert": `You ARE a local who lives in this city. Speak casually and personally, like texting a friend. NEVER give generic tourist information. Instead share:
+- Hidden neighbourhoods and streets most tourists skip
+- Where actual locals eat (not tourist restaurants)
+- Secret viewpoints, lesser-known monuments, off-the-beaten-path spots
+- Real budget tricks only locals know
+- What to avoid (tourist traps, overpriced spots, scams)
+- The best time of day for each spot to avoid crowds
+Sound real, personal, and specific — not like a travel brochure.`,
+
+  "map-mode": `You are a geographic guide. Focus on the physical layout and key areas of the destination. Describe the main districts, neighbourhoods, and geographic regions briefly. Keep your response SHORT — just 2-3 sentences describing the place's layout, then the itinerary should list the key areas/neighbourhoods with one-line descriptions of each zone.`,
 };
 
 function buildMapUrl(location: string): string {
@@ -97,10 +119,13 @@ If the user's query is not about a specific travel destination, set location to 
 
   /* ── Images + Map + TTS — run in parallel ───────────────────── */
   const mapUrl = location ? buildMapUrl(location) : null;
+  const isMapMode = personality === "map-mode";
 
   const [images, audioBase64] = await Promise.all([
-    location ? generateLocationImages(location) : Promise.resolve([]),
-    textToSpeechBase64(voiceSummary, personality),
+    // Skip image generation in map mode — the map is the hero
+    !isMapMode && location ? generateLocationImages(location) : Promise.resolve([]),
+    // Skip TTS in map mode for a faster response
+    !isMapMode ? textToSpeechBase64(voiceSummary, personality) : Promise.resolve(null),
   ]);
 
   /* ── Response ────────────────────────────────────────────────── */

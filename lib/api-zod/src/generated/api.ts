@@ -21,18 +21,14 @@ export const HealthCheckResponse = zod.object({
 export const SendChatBody = zod.object({
   message: zod.string().describe("The user's travel query"),
   personality: zod
-    .enum(["chill-friend", "history-guide", "budget-planner", "local-expert"])
+    .enum([
+      "chill-friend",
+      "history-guide",
+      "budget-planner",
+      "local-expert",
+      "map-mode",
+    ])
     .describe("Travel guide personality mode"),
-});
-
-export const TravelInfoSchema = zod.object({
-  capital: zod.string().describe("Capital or main city of the destination"),
-  bestTime: zod.string().describe("Best time to visit"),
-  avgBudget: zod.string().describe("Average daily budget estimate"),
-  currency: zod.string().describe("Local currency"),
-  language: zod.string().describe("Local language(s)"),
-  topPlaces: zod.array(zod.string()).describe("Top places to visit"),
-  cuisine: zod.array(zod.string()).describe("Local food recommendations"),
 });
 
 export const SendChatResponse = zod.object({
@@ -49,10 +45,23 @@ export const SendChatResponse = zod.object({
   location: zod
     .string()
     .nullable()
-    .describe("Extracted location/destination name"),
-  travelInfo: TravelInfoSchema.nullable().describe(
-    "Structured travel information for the destination",
-  ),
+    .describe("Extracted location\/destination name"),
+  travelInfo: zod
+    .union([
+      zod.object({
+        capital: zod
+          .string()
+          .describe("Capital or main city of the destination"),
+        bestTime: zod.string().describe("Best time to visit"),
+        avgBudget: zod.string().describe("Average daily budget estimate"),
+        currency: zod.string().describe("Local currency"),
+        language: zod.string().describe("Local language(s)"),
+        topPlaces: zod.array(zod.string()).describe("Top places to visit"),
+        cuisine: zod.array(zod.string()).describe("Local food recommendations"),
+      }),
+      zod.null(),
+    ])
+    .describe("Structured travel information for the destination"),
   images: zod
     .array(zod.string())
     .describe("Image URLs related to the destination"),

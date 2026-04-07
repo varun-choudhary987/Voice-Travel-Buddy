@@ -40,9 +40,10 @@ const PERSONALITIES: {
   activeBorder: string;
 }[] = [
   { id: "chill-friend",   label: "Chill Friend",   emoji: "☕", icon: Coffee,   tagline: "Casual, fun travel buddy",        iconBg: "bg-sky-100 dark:bg-sky-900/50",     iconColor: "text-sky-600 dark:text-sky-400",     activeBorder: "border-sky-300 dark:border-sky-700" },
-  { id: "history-guide",  label: "History Guide",  emoji: "🏛", icon: Landmark, tagline: "Cultural & historical depth",     iconBg: "bg-amber-100 dark:bg-amber-900/50", iconColor: "text-amber-600 dark:text-amber-400", activeBorder: "border-amber-300 dark:border-amber-700" },
-  { id: "budget-planner", label: "Budget Planner", emoji: "💰", icon: Wallet,   tagline: "Max value, minimum spend",        iconBg: "bg-emerald-100 dark:bg-emerald-900/50", iconColor: "text-emerald-600 dark:text-emerald-400", activeBorder: "border-emerald-300 dark:border-emerald-700" },
+  { id: "history-guide",  label: "History Guide",  emoji: "🏛", icon: Landmark, tagline: "Deep history & culture",          iconBg: "bg-amber-100 dark:bg-amber-900/50", iconColor: "text-amber-600 dark:text-amber-400", activeBorder: "border-amber-300 dark:border-amber-700" },
+  { id: "budget-planner", label: "Budget Planner", emoji: "💰", icon: Wallet,   tagline: "Full cost breakdown in ₹",        iconBg: "bg-emerald-100 dark:bg-emerald-900/50", iconColor: "text-emerald-600 dark:text-emerald-400", activeBorder: "border-emerald-300 dark:border-emerald-700" },
   { id: "local-expert",   label: "Local Expert",   emoji: "📍", icon: MapPin,   tagline: "Hidden gems & insider tips",      iconBg: "bg-violet-100 dark:bg-violet-900/50", iconColor: "text-violet-600 dark:text-violet-400",   activeBorder: "border-violet-300 dark:border-violet-700" },
+  { id: "map-mode",       label: "Map Mode",       emoji: "🗺",  icon: Map,      tagline: "Explore the interactive map",     iconBg: "bg-rose-100 dark:bg-rose-900/50",   iconColor: "text-rose-600 dark:text-rose-400",   activeBorder: "border-rose-300 dark:border-rose-700" },
 ];
 
 const SAMPLE_PROMPTS = [
@@ -62,9 +63,10 @@ const LOADING_STAGES = [
 
 const AUTO_QUERIES: Record<ChatRequestPersonality, (loc: string) => string> = {
   "chill-friend":   (loc) => `Give me a fun and relaxed travel guide for ${loc}`,
-  "history-guide":  (loc) => `Tell me about the history and cultural significance of ${loc}`,
-  "budget-planner": (loc) => `What's the complete budget breakdown and money-saving tips for visiting ${loc}?`,
-  "local-expert":   (loc) => `What are the hidden gems, secret spots, and local insider tips for ${loc}?`,
+  "history-guide":  (loc) => `Tell me about the deep history, dynasties, and cultural past of ${loc}`,
+  "budget-planner": (loc) => `Give me a complete budget breakdown in INR for visiting ${loc} — flights, hotels, food, transport, activities, everything`,
+  "local-expert":   (loc) => `I want insider tips for ${loc} — hidden spots, where locals actually eat, what tourists should avoid, and real budget tricks only a local would know`,
+  "map-mode":       (loc) => `Show me the map and key areas of ${loc}`,
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -352,6 +354,7 @@ function RichResponseCard({ msg, audio, msgP }: {
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
   const hasRichData = !!(msg.location && (msg.travelInfo || (msg.images && msg.images.length > 0) || msg.mapUrl));
+  const isMapMode = msg.personality === "map-mode";
 
   return (
     <div className="flex gap-2.5 msg-in">
@@ -376,7 +379,34 @@ function RichResponseCard({ msg, audio, msgP }: {
         {/* Main card */}
         <div className="bg-card border border-border/50 rounded-2xl rounded-tl-sm shadow-sm overflow-hidden">
 
-          {hasRichData && (
+          {/* ── Map Mode: full-height map as hero ── */}
+          {isMapMode && msg.mapUrl && (
+            <>
+              <div className="relative">
+                <div className="flex items-center gap-2 px-4 py-3 border-b border-border/40 bg-rose-50/50 dark:bg-rose-950/20">
+                  <Map className="w-4 h-4 text-rose-500" />
+                  <span className="font-semibold text-sm">Interactive Map · {msg.location}</span>
+                  <span className="ml-auto text-[10px] text-muted-foreground/60 font-medium">Scroll & zoom to explore</span>
+                </div>
+                <iframe
+                  src={msg.mapUrl}
+                  title={`Map of ${msg.location}`}
+                  className="w-full"
+                  style={{ height: "360px" }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+              {msg.text && (
+                <div className="px-4 py-3 text-sm text-muted-foreground border-t border-border/30 leading-relaxed">
+                  {formatItinerary(msg.text)}
+                </div>
+              )}
+            </>
+          )}
+
+          {!isMapMode && hasRichData && (
             <>
               {/* Hero image strip */}
               {msg.images && msg.images.length > 0 && (
@@ -476,7 +506,7 @@ function RichResponseCard({ msg, audio, msgP }: {
           )}
         </div>
 
-        {msg.voiceFailed && (
+        {msg.voiceFailed && !isMapMode && (
           <span className="text-[10px] text-muted-foreground/40 px-1 flex items-center gap-1">
             <VolumeX className="w-3 h-3" /> Voice unavailable
           </span>

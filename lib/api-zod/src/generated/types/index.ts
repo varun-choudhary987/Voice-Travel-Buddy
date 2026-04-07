@@ -11,3 +11,4 @@ export * from "./chatRequestPersonality";
 export * from "./chatResponse";
 export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./travelInfo";
