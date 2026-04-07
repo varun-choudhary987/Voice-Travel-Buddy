@@ -25,6 +25,16 @@ export const SendChatBody = zod.object({
     .describe("Travel guide personality mode"),
 });
 
+export const TravelInfoSchema = zod.object({
+  capital: zod.string().describe("Capital or main city of the destination"),
+  bestTime: zod.string().describe("Best time to visit"),
+  avgBudget: zod.string().describe("Average daily budget estimate"),
+  currency: zod.string().describe("Local currency"),
+  language: zod.string().describe("Local language(s)"),
+  topPlaces: zod.array(zod.string()).describe("Top places to visit"),
+  cuisine: zod.array(zod.string()).describe("Local food recommendations"),
+});
+
 export const SendChatResponse = zod.object({
   text: zod.string().describe("AI-generated travel itinerary text"),
   audioBase64: zod
@@ -36,4 +46,18 @@ export const SendChatResponse = zod.object({
   voiceFailed: zod
     .boolean()
     .describe("True if voice generation failed (text still available)"),
+  location: zod
+    .string()
+    .nullable()
+    .describe("Extracted location/destination name"),
+  travelInfo: TravelInfoSchema.nullable().describe(
+    "Structured travel information for the destination",
+  ),
+  images: zod
+    .array(zod.string())
+    .describe("Image URLs related to the destination"),
+  mapUrl: zod
+    .string()
+    .nullable()
+    .describe("Google Maps embed URL for the destination"),
 });

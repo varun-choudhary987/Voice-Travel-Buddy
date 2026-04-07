@@ -6,6 +6,23 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export interface TravelInfo {
+  /** Capital or main city of the destination */
+  capital: string;
+  /** Best time to visit */
+  bestTime: string;
+  /** Average daily budget estimate */
+  avgBudget: string;
+  /** Local currency */
+  currency: string;
+  /** Local language(s) */
+  language: string;
+  /** Top places to visit */
+  topPlaces: string[];
+  /** Local food recommendations */
+  cuisine: string[];
+}
+
 export interface ChatResponse {
   /** AI-generated travel itinerary text */
   text: string;
@@ -16,4 +33,12 @@ export interface ChatResponse {
   audioBase64: string | null;
   /** True if voice generation failed (text still available) */
   voiceFailed: boolean;
+  /** Extracted location/destination name */
+  location: string | null;
+  /** Structured travel information for the destination */
+  travelInfo: TravelInfo | null;
+  /** Image URLs related to the destination */
+  images: string[];
+  /** Google Maps embed URL for the destination */
+  mapUrl: string | null;
 }
