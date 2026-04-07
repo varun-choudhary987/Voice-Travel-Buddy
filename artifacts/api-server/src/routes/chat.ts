@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { SendChatBody, SendChatResponse, TravelInfoSchema } from "@workspace/api-zod";
 import { textToSpeechBase64 } from "../lib/voice";
+import { generateLocationImages } from "../lib/images";
 
 const router: IRouter = Router();
 
@@ -11,15 +12,6 @@ const PERSONALITY_PROMPTS: Record<string, string> = {
   "budget-planner": `You are a savvy budget travel expert focused on maximum value for minimum spend. Always include INR costs.`,
   "local-expert": `You are a local insider sharing hidden gems, secret viewpoints, and off-the-beaten-path spots.`,
 };
-
-function buildImageUrls(location: string): string[] {
-  const loc = encodeURIComponent(location.toLowerCase());
-  const keywords = ["travel", "landmark", "city", "nature", "culture", "food"];
-  return keywords.map(
-    (kw, i) =>
-      `https://source.unsplash.com/800x500/?${loc},${kw}&sig=${i + 1}`
-  );
-}
 
 function buildMapUrl(location: string): string {
   const q = encodeURIComponent(location);
@@ -103,12 +95,13 @@ If the user's query is not about a specific travel destination, set location to 
     voiceSummary = rawContent;
   }
 
-  /* ── Images + Map ────────────────────────────────────────────── */
-  const images = location ? buildImageUrls(location) : [];
+  /* ── Images + Map + TTS — run in parallel ───────────────────── */
   const mapUrl = location ? buildMapUrl(location) : null;
 
-  /* ── TTS (use short voice summary, not full itinerary) ───────── */
-  const audioBase64 = await textToSpeechBase64(voiceSummary, personality);
+  const [images, audioBase64] = await Promise.all([
+    location ? generateLocationImages(location) : Promise.resolve([]),
+    textToSpeechBase64(voiceSummary, personality),
+  ]);
 
   /* ── Response ────────────────────────────────────────────────── */
   const responsePayload = SendChatResponse.parse({
