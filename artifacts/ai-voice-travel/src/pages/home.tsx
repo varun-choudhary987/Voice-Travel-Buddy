@@ -643,7 +643,7 @@ export default function Home() {
   const isEmpty = messages.length === 0 && !sendChat.isPending;
 
   return (
-    <div className="travel-bg flex flex-col h-[100dvh] overflow-hidden">
+    <div className="travel-bg flex flex-col h-full overflow-hidden">
 
       {/* ── Header ─────────────────────────────────────────── */}
       <header className="shrink-0 px-5 py-3 flex items-center justify-between border-b border-border/50 bg-background/70 backdrop-blur-xl z-20">
