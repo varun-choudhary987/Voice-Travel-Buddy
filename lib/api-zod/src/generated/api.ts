@@ -29,6 +29,10 @@ export const SendChatBody = zod.object({
       "map-mode",
     ])
     .describe("Travel guide personality mode"),
+  language: zod
+    .string()
+    .default("en")
+    .describe("BCP-47 language code for response language (e.g. en, es, de, hi)"),
 });
 
 export const SendChatResponse = zod.object({

@@ -11,6 +11,21 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 /* ═══════════════════════════════════════════════════════════════
+   Language config
+═══════════════════════════════════════════════════════════════ */
+const LANGUAGES = [
+  { code: "en", flag: "🇬🇧", name: "English",  native: "English",    srLang: "en-US", heading: "Where to next?",         sub: "Speak or type a destination. Get travel info, photos, map & voice guide." },
+  { code: "es", flag: "🇪🇸", name: "Spanish",  native: "Español",    srLang: "es-ES", heading: "¿A dónde vamos?",        sub: "Habla o escribe un destino. Obtén info, fotos, mapa y guía de voz." },
+  { code: "de", flag: "🇩🇪", name: "German",   native: "Deutsch",    srLang: "de-DE", heading: "Wohin als nächstes?",    sub: "Sprich oder tippe ein Ziel. Erhalte Infos, Fotos, Karte & Sprachführer." },
+  { code: "it", flag: "🇮🇹", name: "Italian",  native: "Italiano",   srLang: "it-IT", heading: "Dove andiamo?",          sub: "Parla o scrivi una destinazione. Ottieni info, foto, mappa e guida vocale." },
+  { code: "pl", flag: "🇵🇱", name: "Polish",   native: "Polski",     srLang: "pl-PL", heading: "Dokąd następnie?",       sub: "Powiedz lub wpisz cel podróży. Uzyskaj informacje, zdjęcia, mapę i przewodnik." },
+  { code: "hi", flag: "🇮🇳", name: "Hindi",    native: "हिन्दी",       srLang: "hi-IN", heading: "अगला पड़ाव कहाँ?",       sub: "बोलें या टाइप करें। ट्रैवल जानकारी, फोटो, मैप और वॉयस गाइड पाएं।" },
+  { code: "ru", flag: "🇷🇺", name: "Russian",  native: "Русский",    srLang: "ru-RU", heading: "Куда дальше?",           sub: "Говорите или вводите. Получите информацию о путешествии, фото и голосовой гид." },
+  { code: "ko", flag: "🇰🇷", name: "Korean",   native: "한국어",       srLang: "ko-KR", heading: "다음 여행지는?",           sub: "목적지를 말하거나 입력하세요. 여행 정보, 사진, 지도, 음성 가이드를 받으세요." },
+] as const;
+type LangCode = typeof LANGUAGES[number]["code"];
+
+/* ═══════════════════════════════════════════════════════════════
    Types
 ═══════════════════════════════════════════════════════════════ */
 type Message = {
@@ -69,6 +84,55 @@ const AUTO_QUERIES: Record<ChatRequestPersonality, (loc: string) => string> = {
   "local-expert":   (loc) => `I want insider tips for ${loc} — hidden spots, where locals actually eat, what tourists should avoid, and real budget tricks only a local would know`,
   "map-mode":       (loc) => `Show me the map and key areas of ${loc}`,
 };
+
+/* ═══════════════════════════════════════════════════════════════
+   Language picker component
+═══════════════════════════════════════════════════════════════ */
+function LanguagePicker({ selected, onChange }: { selected: LangCode; onChange: (c: LangCode) => void }) {
+  return (
+    <div className="w-full max-w-lg">
+      <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-3 flex items-center justify-center gap-2">
+        <Globe className="w-3 h-3" /> Choose your language
+      </p>
+      <div className="grid grid-cols-4 gap-2">
+        {LANGUAGES.map((lang) => {
+          const active = selected === lang.code;
+          return (
+            <button
+              key={lang.code}
+              onClick={() => onChange(lang.code as LangCode)}
+              className={cn(
+                "group relative flex flex-col items-center gap-1 px-2 py-3 rounded-2xl border transition-all duration-300 overflow-hidden",
+                active
+                  ? "border-primary/50 bg-primary/8 shadow-lg shadow-primary/15 scale-[1.04]"
+                  : "border-border/40 bg-card/60 hover:border-primary/30 hover:bg-card hover:scale-[1.02] hover:shadow-md"
+              )}
+            >
+              {/* Glow on active */}
+              {active && (
+                <span className="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none" />
+              )}
+              {/* Shimmer on hover */}
+              <span className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none transition-opacity duration-300" />
+
+              <span className="text-2xl leading-none relative z-10" style={{ filter: active ? "drop-shadow(0 0 8px rgba(249,115,22,0.6))" : "none" }}>
+                {lang.flag}
+              </span>
+              <span className={cn("text-[11px] font-bold leading-tight relative z-10 transition-colors", active ? "text-primary" : "text-foreground/80")}>
+                {lang.native}
+              </span>
+              <span className="text-[9px] text-muted-foreground/50 font-medium relative z-10">{lang.name}</span>
+
+              {active && (
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-primary" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 /* ═══════════════════════════════════════════════════════════════
    Itinerary formatter (markdown → React)
@@ -181,7 +245,6 @@ function useAudioPlayer() {
 function TravelInfoBlock({ info, location }: { info: TravelInfo; location: string }) {
   return (
     <div className="space-y-3">
-      {/* Stat grid */}
       <div className="grid grid-cols-2 gap-2">
         {[
           { icon: Building2, label: "Capital / Hub", value: info.capital, color: "text-blue-500" },
@@ -199,13 +262,11 @@ function TravelInfoBlock({ info, location }: { info: TravelInfo; location: strin
         ))}
       </div>
 
-      {/* Language */}
       <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
         <Languages className="w-3.5 h-3.5" />
         <span><strong className="text-foreground">Language:</strong> {info.language}</span>
       </div>
 
-      {/* Top places */}
       {info.topPlaces?.length > 0 && (
         <div>
           <div className="flex items-center gap-1.5 mb-2 px-1">
@@ -222,7 +283,6 @@ function TravelInfoBlock({ info, location }: { info: TravelInfo; location: strin
         </div>
       )}
 
-      {/* Cuisine */}
       {info.cuisine?.length > 0 && (
         <div>
           <div className="flex items-center gap-1.5 mb-2 px-1">
@@ -248,7 +308,6 @@ function TravelInfoBlock({ info, location }: { info: TravelInfo; location: strin
 function ImageGallery({ images, location }: { images: string[]; location: string }) {
   const [loaded, setLoaded] = useState<Record<number, boolean>>({});
   const [errored, setErrored] = useState<Record<number, boolean>>({});
-  const visible = images.filter((_, i) => !errored[i]).slice(0, 6);
 
   return (
     <div>
@@ -359,13 +418,11 @@ function RichResponseCard({ msg, audio, msgP }: {
 
   return (
     <div className="flex gap-2.5 msg-in">
-      {/* Avatar */}
       <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 mt-5 border border-border/40", msgP?.iconBg ?? "bg-muted")}>
         {msgP?.emoji ?? "🤖"}
       </div>
 
       <div className="flex flex-col gap-1.5 max-w-[88%] min-w-0">
-        {/* Label + location badge */}
         <div className="flex items-center gap-2 px-1">
           <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider">
             {msgP?.label ?? "AI Guide"}
@@ -377,10 +434,8 @@ function RichResponseCard({ msg, audio, msgP }: {
           )}
         </div>
 
-        {/* Main card */}
         <div className="bg-card border border-border/50 rounded-2xl rounded-tl-sm shadow-sm overflow-hidden">
 
-          {/* ── Map Mode: full-height map as hero ── */}
           {isMapMode && msg.mapUrl && (
             <>
               <div className="relative">
@@ -409,7 +464,6 @@ function RichResponseCard({ msg, audio, msgP }: {
 
           {!isMapMode && hasRichData && (
             <>
-              {/* Hero image strip */}
               {msg.images && msg.images.length > 0 && (
                 <div className="relative h-36 overflow-hidden bg-muted">
                   <img
@@ -425,10 +479,7 @@ function RichResponseCard({ msg, audio, msgP }: {
                 </div>
               )}
 
-              {/* Rich content sections */}
               <div className="p-4 space-y-4">
-
-                {/* Voice playback */}
                 {msg.audioBase64 && !msg.voiceFailed && (
                   <button
                     onClick={() => audio.toggle(msg.audioBase64!, msg.id)}
@@ -469,10 +520,8 @@ function RichResponseCard({ msg, audio, msgP }: {
                   </div>
                 )}
 
-                {/* Travel info */}
                 {msg.travelInfo && <TravelInfoBlock info={msg.travelInfo} location={msg.location!} />}
 
-                {/* AI Roadmap image */}
                 {msg.roadmapImage && (
                   <div className="rounded-xl overflow-hidden border border-border/50 shadow-sm">
                     <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-emerald-50 to-rose-50 dark:from-emerald-950/30 dark:to-rose-950/30 border-b border-border/40">
@@ -492,21 +541,17 @@ function RichResponseCard({ msg, audio, msgP }: {
                   </div>
                 )}
 
-                {/* Image gallery */}
                 {msg.images && msg.images.length > 1 && (
                   <ImageGallery images={msg.images} location={msg.location!} />
                 )}
 
-                {/* Map */}
                 {msg.mapUrl && <MapEmbed mapUrl={msg.mapUrl} location={msg.location!} />}
 
-                {/* Full itinerary */}
                 <ItineraryAccordion text={msg.text} />
               </div>
             </>
           )}
 
-          {/* Fallback plain text (no location data) */}
           {!hasRichData && (
             <div className="px-5 py-4">
               {formatItinerary(msg.text)}
@@ -543,6 +588,7 @@ function RichResponseCard({ msg, audio, msgP }: {
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [personality, setPersonality] = useState<ChatRequestPersonality>("chill-friend");
+  const [language, setLanguage] = useState<LangCode>("en");
   const [inputValue, setInputValue] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [loadingStage, setLoadingStage] = useState(0);
@@ -555,7 +601,15 @@ export default function Home() {
   const audio = useAudioPlayer();
 
   const activePersonality = PERSONALITIES.find(p => p.id === personality)!;
+  const activeLang = LANGUAGES.find(l => l.code === language)!;
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  /* ── Update SR lang when language changes ─────────────────── */
+  useEffect(() => {
+    if (recognitionRef.current) {
+      recognitionRef.current.lang = activeLang.srLang;
+    }
+  }, [language, activeLang.srLang]);
 
   /* ── Switch personality with auto-query ──────────────────── */
   const switchPersonality = (newId: ChatRequestPersonality) => {
@@ -571,7 +625,7 @@ export default function Home() {
       text: `${p.emoji} Switched to ${p.label} · ${loc}`,
     }]);
     setInputValue(""); audio.stop();
-    sendChat.mutate({ data: { message: query, personality: newId } }, {
+    sendChat.mutate({ data: { message: query, personality: newId, language } }, {
       onSuccess: (data) => {
         if (data.location) lastLocationRef.current = data.location;
         const msgId = (Date.now() + 1).toString();
@@ -597,7 +651,7 @@ export default function Home() {
     if (!("SpeechRecognition" in window) && !("webkitSpeechRecognition" in window)) return;
     const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
     const rec = new SR();
-    rec.continuous = false; rec.interimResults = true; rec.lang = "en-IN";
+    rec.continuous = false; rec.interimResults = true; rec.lang = activeLang.srLang;
     rec.onresult = (e: any) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -628,7 +682,7 @@ export default function Home() {
     if (!trimmed || sendChat.isPending) return;
     setMessages(prev => [...prev, { id: Date.now().toString(), role: "user", text: trimmed }]);
     setInputValue(""); audio.stop();
-    sendChat.mutate({ data: { message: trimmed, personality } }, {
+    sendChat.mutate({ data: { message: trimmed, personality, language } }, {
       onSuccess: (data) => {
         if (data.location) lastLocationRef.current = data.location;
         const msgId = (Date.now() + 1).toString();
@@ -657,21 +711,30 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Global audio pill */}
-        {audio.isPlaying && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border/50 shadow-sm">
-            <span className="flex items-end gap-0.5 h-4 text-primary">
-              <span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/>
-              <span className="wave-bar"/><span className="wave-bar"/>
-            </span>
-            {audio.duration > 0 && (
-              <span className="text-[10px] font-mono text-muted-foreground">{fmtTime(audio.duration - audio.progress)}</span>
-            )}
-            <button onClick={audio.stop} className="w-5 h-5 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors">
-              <VolumeX className="w-3 h-3" />
-            </button>
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          {/* Language indicator in header (after language is picked & chat started) */}
+          {!isEmpty && (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card border border-border/50 text-xs font-semibold">
+              <span>{activeLang.flag}</span>
+              <span className="text-muted-foreground">{activeLang.native}</span>
+            </div>
+          )}
+
+          {audio.isPlaying && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border/50 shadow-sm">
+              <span className="flex items-end gap-0.5 h-4 text-primary">
+                <span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/>
+                <span className="wave-bar"/><span className="wave-bar"/>
+              </span>
+              {audio.duration > 0 && (
+                <span className="text-[10px] font-mono text-muted-foreground">{fmtTime(audio.duration - audio.progress)}</span>
+              )}
+              <button onClick={audio.stop} className="w-5 h-5 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors">
+                <VolumeX className="w-3 h-3" />
+              </button>
+            </div>
+          )}
+        </div>
       </header>
 
       <main className="flex-1 flex overflow-hidden">
@@ -717,21 +780,29 @@ export default function Home() {
           {/* ── Message list ─────────────────────────────── */}
           <div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 space-y-4">
 
-            {/* Empty state */}
+            {/* ── Empty state with language picker ──────── */}
             {isEmpty && (
-              <div className="flex flex-col items-center justify-center h-full gap-7 text-center pb-10">
+              <div className="flex flex-col items-center justify-center h-full gap-6 text-center pb-6">
+                {/* Icon */}
                 <div className="relative">
                   <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-xl shadow-primary/20">
                     <Sparkles className="w-9 h-9 text-white" />
                   </div>
-                  <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-xl bg-card border-2 border-background flex items-center justify-center text-sm">{activePersonality.emoji}</div>
+                  <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-xl bg-card border-2 border-background flex items-center justify-center text-lg shadow-md">
+                    {activeLang.flag}
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <h2 className="font-serif text-3xl font-bold">Where to next?</h2>
-                  <p className="text-muted-foreground text-sm max-w-xs">
-                    Speak or type a destination. Get travel info, photos, an interactive map, and a voice guide — all at once.
-                  </p>
+
+                {/* Dynamic heading based on language */}
+                <div className="space-y-1.5">
+                  <h2 className="font-serif text-3xl font-bold transition-all duration-300">{activeLang.heading}</h2>
+                  <p className="text-muted-foreground text-sm max-w-xs leading-relaxed">{activeLang.sub}</p>
                 </div>
+
+                {/* Language picker */}
+                <LanguagePicker selected={language} onChange={setLanguage} />
+
+                {/* Sample prompts */}
                 <div className="flex flex-wrap justify-center gap-2 max-w-md">
                   {SAMPLE_PROMPTS.map(p => (
                     <button key={p.text} onClick={() => submitText(p.text)} className="flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border/60 rounded-full text-xs font-medium text-foreground/80 hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all duration-200 shadow-sm">
@@ -824,6 +895,7 @@ export default function Home() {
                 </div>
                 {/* Text input */}
                 <form onSubmit={e => { e.preventDefault(); submitText(inputValue); }} className="flex-1 flex items-center gap-2 bg-card border border-border/60 rounded-2xl pl-4 pr-2 py-2.5 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/30 transition-all">
+                  <span className="text-base shrink-0">{activeLang.flag}</span>
                   <input
                     type="text"
                     value={inputValue}
@@ -838,7 +910,7 @@ export default function Home() {
                 </form>
               </div>
               <p className="text-[10px] text-muted-foreground/40 text-center">
-                {isListening ? "Tap mic again to cancel" : "🎙 Speak a destination  •  Enter to send  •  Get photos, map & voice guide"}
+                {isListening ? "Tap mic again to cancel" : `${activeLang.flag} ${activeLang.native}  •  🎙 Speak or type  •  Get photos, map & voice guide`}
               </p>
             </div>
           </div>

@@ -47,10 +47,19 @@ router.post("/chat", async (req, res): Promise<void> => {
     return;
   }
 
-  const { message, personality } = parsed.data;
+  const { message, personality, language = "en" } = parsed.data;
   const personalityNote = PERSONALITY_PROMPTS[personality] ?? PERSONALITY_PROMPTS["chill-friend"];
 
-  const systemPrompt = `You are an AI travel guide. ${personalityNote}
+  const LANGUAGE_NAMES: Record<string, string> = {
+    en: "English", es: "Spanish", de: "German", it: "Italian",
+    pl: "Polish", hi: "Hindi", ru: "Russian", ko: "Korean",
+  };
+  const languageName = LANGUAGE_NAMES[language] ?? "English";
+  const languageInstruction = language !== "en"
+    ? `\n\nCRITICAL LANGUAGE RULE: You MUST write ALL text content (voiceSummary, itinerary, all descriptions) entirely in ${languageName}. The JSON keys must remain in English, but every value string must be in ${languageName}.`
+    : "";
+
+  const systemPrompt = `You are an AI travel guide. ${personalityNote}${languageInstruction}
 
 IMPORTANT: You MUST respond with a single valid JSON object — no markdown, no code fences, just raw JSON.
 

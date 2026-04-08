@@ -77,6 +77,10 @@ components:
           type: string
           enum: [chill-friend, history-guide, budget-planner, local-expert, map-mode]
           description: Travel guide personality mode
+        language:
+          type: string
+          description: BCP-47 language code for response language (e.g. en, es, de, hi)
+          default: en
       required:
         - message
         - personality
