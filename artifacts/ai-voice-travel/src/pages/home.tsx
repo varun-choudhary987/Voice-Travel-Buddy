@@ -526,7 +526,7 @@ export default function Home() {
         {/* ── Chat area ──────────────────────────────── */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Mobile mode strip */}
-          <div className="md:hidden flex gap-2 px-3 py-2 border-b border-border/25 overflow-x-auto scrollbar-hide bg-background/40 backdrop-blur-sm shrink-0">
+          <div className="md:hidden flex gap-2 px-3 py-2 border-b border-border/15 overflow-x-auto scrollbar-hide bg-background shrink-0">
             {PERSONALITIES.map(p=>{const active=personality===p.id;return(
               <button key={p.id} onClick={()=>switchPersonality(p.id)} disabled={sendChat.isPending} className={cn("shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all disabled:opacity-50",active?"bg-primary text-white border-primary shadow-sm":"glass-card border-border/35 text-muted-foreground")}>
                 <span>{p.emoji}</span>{p.label}
@@ -646,7 +646,7 @@ export default function Home() {
           )}
 
           {/* ── Input bar ────────────────────────────── */}
-          <div className="shrink-0 px-4 pb-4 pt-2.5 border-t border-border/20 bg-background/45 backdrop-blur-xl">
+          <div className="shrink-0 px-4 pb-4 pt-2.5 border-t border-border/15 bg-background">
             <div className="max-w-3xl mx-auto space-y-2">
               {isListening&&(
                 <div className="flex items-center justify-center gap-2 py-1 text-primary text-sm font-semibold">
