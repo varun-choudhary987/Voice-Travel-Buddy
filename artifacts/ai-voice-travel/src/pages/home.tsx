@@ -106,11 +106,11 @@ const AUTO_QUERIES: Record<ChatRequestPersonality,(loc:string)=>string> = {
 ═══════════════════════════════════════════════════════════════ */
 function LanguagePicker({ selected, onChange }: { selected: LangCode; onChange: (c:LangCode)=>void }) {
   return (
-    <div className="w-full max-w-[420px]">
-      <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-3 flex items-center justify-center gap-1.5">
-        <Globe className="w-3 h-3" />  Choose your language
+    <div className="w-full max-w-[460px]">
+      <p className="text-[9px] font-bold text-muted-foreground/40 uppercase tracking-widest text-center mb-2 flex items-center justify-center gap-1">
+        <Globe className="w-2.5 h-2.5" /> Choose your language
       </p>
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-4 gap-1.5">
         {LANGUAGES.map(lang => {
           const active = selected === lang.code;
           return (
@@ -118,48 +118,29 @@ function LanguagePicker({ selected, onChange }: { selected: LangCode; onChange: 
               key={lang.code}
               onClick={() => onChange(lang.code as LangCode)}
               className={cn(
-                "group relative flex flex-col items-center gap-1.5 pt-3 pb-2.5 px-1 rounded-2xl border-2 transition-all duration-250 overflow-hidden select-none",
+                "group relative flex flex-col items-center gap-1 pt-2 pb-1.5 px-1 rounded-xl border-2 transition-all duration-200 overflow-hidden select-none",
                 active
-                  ? "border-transparent scale-[1.07] shadow-lg"
-                  : "border-border/30 bg-white/50 dark:bg-white/5 hover:scale-[1.03] hover:shadow-md hover:border-border/60"
+                  ? "border-transparent scale-[1.05] shadow-md"
+                  : "border-border/25 bg-white/45 dark:bg-white/5 hover:scale-[1.02] hover:shadow-sm hover:border-border/50"
               )}
               style={active ? {
-                background: `linear-gradient(160deg, ${lang.glow}22, ${lang.glow}0C)`,
-                borderColor: `${lang.glow}60`,
-                boxShadow: `0 0 0 1px ${lang.glow}30, 0 6px 24px ${lang.glow}28, 0 12px 40px ${lang.glow}10`,
+                background: `linear-gradient(160deg, ${lang.glow}20, ${lang.glow}0A)`,
+                borderColor: `${lang.glow}55`,
+                boxShadow: `0 0 0 1px ${lang.glow}28, 0 4px 16px ${lang.glow}22`,
               } : {}}
             >
-              {/* Hover shimmer */}
-              {!active && <span className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-br from-white/30 via-transparent to-transparent transition-opacity duration-300 pointer-events-none" />}
-              {/* Active bg glow */}
-              {active && <span className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at 50% 10%, ${lang.glow}25, transparent 65%)` }} />}
+              {!active && <span className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-br from-white/25 via-transparent to-transparent transition-opacity duration-200 pointer-events-none" />}
+              {active && <span className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at 50% 10%, ${lang.glow}20, transparent 70%)` }} />}
 
-              {/* Flag image */}
-              <div className={cn(
-                "relative z-10 rounded-lg overflow-hidden shadow-sm transition-all duration-300",
-                active ? "shadow-md scale-110" : "group-hover:scale-105"
-              )} style={{ width: 40, height: 28 }}>
-                <img
-                  src={flagUrl(lang.flagCode)}
-                  alt={lang.name}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                />
-                {/* Flag shine */}
-                <div className="absolute inset-0 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
+              <div className={cn("relative z-10 rounded overflow-hidden shadow-sm transition-all duration-200", active ? "shadow-md scale-105" : "group-hover:scale-103")} style={{ width: 32, height: 22 }}>
+                <img src={flagUrl(lang.flagCode)} alt={lang.name} className="w-full h-full object-cover" loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
               </div>
 
-              {/* Names */}
-              <span className={cn("text-[12px] font-bold leading-none relative z-10 transition-colors duration-200", active ? "text-foreground" : "text-foreground/80")}>
-                {lang.native}
-              </span>
-              <span className="text-[9px] font-semibold relative z-10 uppercase tracking-wide" style={{ color: active ? lang.glow : undefined, opacity: active ? 0.9 : 0.4 }}>
-                {lang.name}
-              </span>
+              <span className={cn("text-[10px] font-bold leading-none relative z-10", active ? "text-foreground" : "text-foreground/75")}>{lang.native}</span>
+              <span className="text-[8px] font-semibold relative z-10 uppercase tracking-wide" style={{ color: active ? lang.glow : undefined, opacity: active ? 0.85 : 0.35 }}>{lang.name}</span>
 
-              {/* Active indicator line */}
-              {active && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 w-10 rounded-full" style={{ background: `linear-gradient(90deg, transparent, ${lang.glow}, transparent)` }} />}
+              {active && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full" style={{ background: lang.glow }} />}
             </button>
           );
         })}
@@ -570,32 +551,33 @@ export default function Home() {
                 ))}
               </div>
 
-              {/* Content — top-aligned, always visible from scroll top */}
-              <div className="relative z-10 flex flex-col items-center gap-4 text-center px-4 pt-8 pb-6">
+              {/* All content — top-aligned, compact, always fits in view */}
+              <div className="relative z-10 flex flex-col items-center gap-3 text-center px-4 pt-5 pb-4">
 
-                {/* Orbit icon */}
-                <div className="relative flex items-center justify-center shrink-0" style={{width:82,height:82}}>
-                  <div className="orbit-ring-1" style={{width:78,height:78,top:2,left:2}}>
-                    <span className="orbit-dot" style={{top:-3,left:"50%",transform:"translateX(-50%)"}}/>
+                {/* Hero row: icon + heading side by side */}
+                <div className="flex items-center gap-4 text-left w-full max-w-[460px]">
+                  {/* Orbit icon — compact */}
+                  <div className="relative flex items-center justify-center shrink-0" style={{width:68,height:68}}>
+                    <div className="orbit-ring-1" style={{width:64,height:64,top:2,left:2}}>
+                      <span className="orbit-dot" style={{top:-3,left:"50%",transform:"translateX(-50%)"}}/>
+                    </div>
+                    <div className="orbit-ring-2" style={{width:46,height:46,top:11,left:11}}>
+                      <span className="orbit-dot" style={{width:4,height:4,bottom:-2,right:3,background:"#6366f1",boxShadow:"0 0 5px #6366f180"}}/>
+                    </div>
+                    <div className="hero-icon-wrap rounded-2xl brand-logo flex items-center justify-center z-10 shadow-xl relative" style={{width:44,height:44}}>
+                      <Sparkles className="w-5 h-5 text-white"/>
+                    </div>
+                    <div className="absolute -bottom-1 -right-1.5 rounded-lg glass-card flex items-center justify-center shadow-md z-20 border border-white/60 dark:border-white/10 p-0.5" style={{width:24,height:24}}>
+                      <img src={flagUrl(activeLang.flagCode)} alt={activeLang.name} className="w-full h-auto rounded-sm object-cover"/>
+                    </div>
                   </div>
-                  <div className="orbit-ring-2" style={{width:58,height:58,top:12,left:12}}>
-                    <span className="orbit-dot" style={{width:4,height:4,bottom:-2,right:5,background:"#6366f1",boxShadow:"0 0 6px #6366f180"}}/>
-                  </div>
-                  <div className="hero-icon-wrap w-13 h-13 rounded-2xl brand-logo flex items-center justify-center z-10 shadow-xl relative" style={{width:52,height:52}}>
-                    <Sparkles className="w-6 h-6 text-white"/>
-                  </div>
-                  <div className="absolute -bottom-1 -right-2 w-7 h-7 rounded-xl glass-card flex items-center justify-center shadow-md z-20 border border-white/60 dark:border-white/10 p-0.5">
-                    <img src={flagUrl(activeLang.flagCode)} alt={activeLang.name} className="w-full h-auto rounded-sm object-cover"/>
-                  </div>
-                </div>
 
-                {/* Heading */}
-                <div className="space-y-1.5">
-                  <h2 className="font-serif text-4xl font-bold gradient-text leading-tight">{activeLang.heading}</h2>
-                  <p className="text-muted-foreground/65 text-sm">{activeLang.sub}</p>
-                  <div className="flex justify-center">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold backdrop-blur-sm">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"/>
+                  {/* Heading text */}
+                  <div className="flex-1">
+                    <h2 className="font-serif text-2xl font-bold gradient-text leading-tight">{activeLang.heading}</h2>
+                    <p className="text-muted-foreground/60 text-xs mt-0.5">{activeLang.sub}</p>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-full bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/30 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold">
+                      <span className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse"/>
                       Voice · Photos · Map · Guide
                     </span>
                   </div>
@@ -607,9 +589,9 @@ export default function Home() {
                 </div>
 
                 {/* Sample prompts */}
-                <div className="flex flex-wrap justify-center gap-2 max-w-[440px]">
+                <div className="flex flex-wrap justify-center gap-1.5 max-w-[460px]">
                   {SAMPLE_PROMPTS.map(p=>(
-                    <button key={p.text} onClick={()=>submitText(p.text)} className="prompt-chip flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-foreground/70">
+                    <button key={p.text} onClick={()=>submitText(p.text)} className="prompt-chip flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-foreground/70">
                       <span>{p.icon}</span>{p.text}
                     </button>
                   ))}
