@@ -14,16 +14,30 @@ import { useToast } from "@/hooks/use-toast";
    Language config
 ═══════════════════════════════════════════════════════════════ */
 const LANGUAGES = [
-  { code: "en", flag: "🇬🇧", name: "English",  native: "English",    srLang: "en-US", heading: "Where to next?",         sub: "Speak or type a destination. Get travel info, photos, map & voice guide." },
-  { code: "es", flag: "🇪🇸", name: "Spanish",  native: "Español",    srLang: "es-ES", heading: "¿A dónde vamos?",        sub: "Habla o escribe un destino. Obtén info, fotos, mapa y guía de voz." },
-  { code: "de", flag: "🇩🇪", name: "German",   native: "Deutsch",    srLang: "de-DE", heading: "Wohin als nächstes?",    sub: "Sprich oder tippe ein Ziel. Erhalte Infos, Fotos, Karte & Sprachführer." },
-  { code: "it", flag: "🇮🇹", name: "Italian",  native: "Italiano",   srLang: "it-IT", heading: "Dove andiamo?",          sub: "Parla o scrivi una destinazione. Ottieni info, foto, mappa e guida vocale." },
-  { code: "pl", flag: "🇵🇱", name: "Polish",   native: "Polski",     srLang: "pl-PL", heading: "Dokąd następnie?",       sub: "Powiedz lub wpisz cel podróży. Uzyskaj informacje, zdjęcia, mapę i przewodnik." },
-  { code: "hi", flag: "🇮🇳", name: "Hindi",    native: "हिन्दी",       srLang: "hi-IN", heading: "अगला पड़ाव कहाँ?",       sub: "बोलें या टाइप करें। ट्रैवल जानकारी, फोटो, मैप और वॉयस गाइड पाएं।" },
-  { code: "ru", flag: "🇷🇺", name: "Russian",  native: "Русский",    srLang: "ru-RU", heading: "Куда дальше?",           sub: "Говорите или вводите. Получите информацию о путешествии, фото и голосовой гид." },
-  { code: "ko", flag: "🇰🇷", name: "Korean",   native: "한국어",       srLang: "ko-KR", heading: "다음 여행지는?",           sub: "목적지를 말하거나 입력하세요. 여행 정보, 사진, 지도, 음성 가이드를 받으세요." },
+  { code: "en", flag: "🇬🇧", name: "English", native: "English", srLang: "en-US", heading: "Where to next?",       sub: "Speak or type a destination.",  glow: "#f97316" },
+  { code: "es", flag: "🇪🇸", name: "Spanish", native: "Español", srLang: "es-ES", heading: "¿A dónde vamos?",      sub: "Habla o escribe un destino.",   glow: "#ef4444" },
+  { code: "de", flag: "🇩🇪", name: "German",  native: "Deutsch", srLang: "de-DE", heading: "Wohin als nächstes?",  sub: "Ziel sprechen oder eingeben.",  glow: "#eab308" },
+  { code: "it", flag: "🇮🇹", name: "Italian", native: "Italiano",srLang: "it-IT", heading: "Dove andiamo?",        sub: "Parla o scrivi una destinazione.", glow: "#22c55e" },
+  { code: "pl", flag: "🇵🇱", name: "Polish",  native: "Polski",  srLang: "pl-PL", heading: "Dokąd następnie?",     sub: "Powiedz lub wpisz cel podróży.",glow: "#dc2626" },
+  { code: "hi", flag: "🇮🇳", name: "Hindi",   native: "हिन्दी",  srLang: "hi-IN", heading: "अगला पड़ाव कहाँ?",    sub: "बोलें या टाइप करें।",          glow: "#f97316" },
+  { code: "ru", flag: "🇷🇺", name: "Russian", native: "Русский", srLang: "ru-RU", heading: "Куда дальше?",         sub: "Говорите или введите пункт назначения.", glow: "#3b82f6" },
+  { code: "ko", flag: "🇰🇷", name: "Korean",  native: "한국어",   srLang: "ko-KR", heading: "다음 여행지는?",        sub: "목적지를 말하거나 입력하세요.",  glow: "#6366f1" },
 ] as const;
 type LangCode = typeof LANGUAGES[number]["code"];
+
+/* Floating travel icons for the empty-state bg */
+const FLOAT_ICONS = [
+  { emoji: "✈️",  top:"12%",  left:"7%",   size:32, dur:"8s",  delay:"0s",   opLo:"0.18", opHi:"0.45" },
+  { emoji: "🌍",  top:"20%",  right:"8%",  size:36, dur:"10s", delay:"1.2s", opLo:"0.15", opHi:"0.40" },
+  { emoji: "🏔",  top:"62%",  left:"4%",   size:28, dur:"9s",  delay:"2.4s", opLo:"0.16", opHi:"0.38" },
+  { emoji: "🌴",  bottom:"22%",right:"6%", size:30, dur:"7s",  delay:"0.6s", opLo:"0.18", opHi:"0.42" },
+  { emoji: "🗺",  top:"8%",   left:"44%",  size:26, dur:"12s", delay:"3.5s", opLo:"0.12", opHi:"0.32" },
+  { emoji: "🚢",  bottom:"32%",left:"18%", size:28, dur:"11s", delay:"1.8s", opLo:"0.14", opHi:"0.35" },
+  { emoji: "🏯",  top:"72%",  right:"18%", size:26, dur:"8s",  delay:"2.9s", opLo:"0.12", opHi:"0.30" },
+  { emoji: "⭐",  top:"4%",   right:"28%", size:22, dur:"13s", delay:"4.5s", opLo:"0.10", opHi:"0.28" },
+  { emoji: "🎒",  bottom:"10%",right:"38%",size:24, dur:"9s",  delay:"5.2s", opLo:"0.12", opHi:"0.30" },
+  { emoji: "🧭",  top:"46%",  left:"88%",  size:28, dur:"10s", delay:"0.9s", opLo:"0.12", opHi:"0.32" },
+];
 
 /* ═══════════════════════════════════════════════════════════════
    Types
@@ -49,17 +63,17 @@ const PERSONALITIES: {
   id: ChatRequestPersonality;
   label: string;
   emoji: string;
-  icon: React.FC<{ className?: string }>;
   tagline: string;
   iconBg: string;
   iconColor: string;
   activeBorder: string;
+  gradient: string;
 }[] = [
-  { id: "chill-friend",   label: "Chill Friend",   emoji: "☕", icon: Coffee,   tagline: "Casual, fun travel buddy",        iconBg: "bg-sky-100 dark:bg-sky-900/50",     iconColor: "text-sky-600 dark:text-sky-400",     activeBorder: "border-sky-300 dark:border-sky-700" },
-  { id: "history-guide",  label: "History Guide",  emoji: "🏛", icon: Landmark, tagline: "Deep history & culture",          iconBg: "bg-amber-100 dark:bg-amber-900/50", iconColor: "text-amber-600 dark:text-amber-400", activeBorder: "border-amber-300 dark:border-amber-700" },
-  { id: "budget-planner", label: "Budget Planner", emoji: "💰", icon: Wallet,   tagline: "Full cost breakdown in ₹",        iconBg: "bg-emerald-100 dark:bg-emerald-900/50", iconColor: "text-emerald-600 dark:text-emerald-400", activeBorder: "border-emerald-300 dark:border-emerald-700" },
-  { id: "local-expert",   label: "Local Expert",   emoji: "📍", icon: MapPin,   tagline: "Hidden gems & insider tips",      iconBg: "bg-violet-100 dark:bg-violet-900/50", iconColor: "text-violet-600 dark:text-violet-400",   activeBorder: "border-violet-300 dark:border-violet-700" },
-  { id: "map-mode",       label: "Map Mode",       emoji: "🗺",  icon: Map,      tagline: "Explore the interactive map",     iconBg: "bg-rose-100 dark:bg-rose-900/50",   iconColor: "text-rose-600 dark:text-rose-400",   activeBorder: "border-rose-300 dark:border-rose-700" },
+  { id:"chill-friend",   label:"Chill Friend",   emoji:"☕", tagline:"Casual, fun travel buddy",    iconBg:"bg-sky-100 dark:bg-sky-900/50",     iconColor:"text-sky-600 dark:text-sky-400",     activeBorder:"border-sky-300 dark:border-sky-600",   gradient:"from-sky-400 to-blue-500" },
+  { id:"history-guide",  label:"History Guide",  emoji:"🏛", tagline:"Deep history & culture",      iconBg:"bg-amber-100 dark:bg-amber-900/50", iconColor:"text-amber-600 dark:text-amber-400", activeBorder:"border-amber-300 dark:border-amber-600",gradient:"from-amber-400 to-orange-500" },
+  { id:"budget-planner", label:"Budget Planner", emoji:"💰", tagline:"Full cost breakdown in ₹",    iconBg:"bg-emerald-100 dark:bg-emerald-900/50",iconColor:"text-emerald-600 dark:text-emerald-400",activeBorder:"border-emerald-300 dark:border-emerald-600",gradient:"from-emerald-400 to-teal-500" },
+  { id:"local-expert",   label:"Local Expert",   emoji:"📍", tagline:"Hidden gems & insider tips",  iconBg:"bg-violet-100 dark:bg-violet-900/50",iconColor:"text-violet-600 dark:text-violet-400",  activeBorder:"border-violet-300 dark:border-violet-600",gradient:"from-violet-400 to-purple-500" },
+  { id:"map-mode",       label:"Map Mode",       emoji:"🗺", tagline:"Explore the interactive map",  iconBg:"bg-rose-100 dark:bg-rose-900/50",   iconColor:"text-rose-600 dark:text-rose-400",   activeBorder:"border-rose-300 dark:border-rose-600",  gradient:"from-rose-400 to-pink-500" },
 ];
 
 const SAMPLE_PROMPTS = [
@@ -86,12 +100,12 @@ const AUTO_QUERIES: Record<ChatRequestPersonality, (loc: string) => string> = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   Language picker component
+   Language picker
 ═══════════════════════════════════════════════════════════════ */
 function LanguagePicker({ selected, onChange }: { selected: LangCode; onChange: (c: LangCode) => void }) {
   return (
-    <div className="w-full max-w-lg">
-      <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-3 flex items-center justify-center gap-2">
+    <div className="w-full max-w-sm">
+      <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-2.5 flex items-center justify-center gap-1.5">
         <Globe className="w-3 h-3" /> Choose your language
       </p>
       <div className="grid grid-cols-4 gap-2">
@@ -102,29 +116,39 @@ function LanguagePicker({ selected, onChange }: { selected: LangCode; onChange: 
               key={lang.code}
               onClick={() => onChange(lang.code as LangCode)}
               className={cn(
-                "group relative flex flex-col items-center gap-1 px-2 py-3 rounded-2xl border transition-all duration-300 overflow-hidden",
-                active
-                  ? "border-primary/50 bg-primary/8 shadow-lg shadow-primary/15 scale-[1.04]"
-                  : "border-border/40 bg-card/60 hover:border-primary/30 hover:bg-card hover:scale-[1.02] hover:shadow-md"
+                "group relative flex flex-col items-center gap-1 px-1.5 py-3 rounded-2xl border-2 transition-all duration-300 overflow-hidden",
+                active ? "border-transparent scale-[1.06]" : "border-border/40 bg-card/50 hover:scale-[1.03] hover:border-border/70"
               )}
+              style={active ? {
+                background: `linear-gradient(145deg, ${lang.glow}16, ${lang.glow}08)`,
+                borderColor: `${lang.glow}55`,
+                boxShadow: `0 0 0 1px ${lang.glow}30, 0 4px 20px ${lang.glow}25, 0 8px 32px ${lang.glow}12`,
+              } : {}}
             >
-              {/* Glow on active */}
-              {active && (
-                <span className="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none" />
-              )}
               {/* Shimmer on hover */}
-              <span className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none transition-opacity duration-300" />
+              {!active && (
+                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-br from-white/20 via-transparent to-transparent pointer-events-none transition-opacity duration-300 rounded-2xl" />
+              )}
+              {/* Active glow pulse */}
+              {active && (
+                <span className="absolute inset-0 rounded-2xl pointer-events-none" style={{ background: `radial-gradient(ellipse at 50% 0%, ${lang.glow}20, transparent 70%)` }} />
+              )}
 
-              <span className="text-2xl leading-none relative z-10" style={{ filter: active ? "drop-shadow(0 0 8px rgba(249,115,22,0.6))" : "none" }}>
+              <span
+                className="text-2xl leading-none relative z-10 transition-all duration-300"
+                style={{ filter: active ? `drop-shadow(0 0 10px ${lang.glow}80)` : "none", transform: active ? "scale(1.12)" : "scale(1)" }}
+              >
                 {lang.flag}
               </span>
-              <span className={cn("text-[11px] font-bold leading-tight relative z-10 transition-colors", active ? "text-primary" : "text-foreground/80")}>
+              <span className={cn("text-[11px] font-bold leading-tight relative z-10 transition-colors duration-200", active ? "text-foreground" : "text-foreground/75")}>
                 {lang.native}
               </span>
-              <span className="text-[9px] text-muted-foreground/50 font-medium relative z-10">{lang.name}</span>
+              <span className="text-[9px] font-medium relative z-10" style={{ color: active ? lang.glow : undefined, opacity: active ? 1 : 0.45 }}>
+                {lang.name}
+              </span>
 
               {active && (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-primary" />
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full" style={{ background: lang.glow }} />
               )}
             </button>
           );
@@ -135,7 +159,7 @@ function LanguagePicker({ selected, onChange }: { selected: LangCode; onChange: 
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Itinerary formatter (markdown → React)
+   Itinerary formatter
 ═══════════════════════════════════════════════════════════════ */
 function inlineParse(text: string): React.ReactNode {
   return text.split(/(\*\*.*?\*\*|\*.*?\*|₹[\d,]+(?:\s*[-–]\s*₹[\d,]+)?(?:\/\w+)?)/g).map((seg, i) => {
@@ -198,7 +222,7 @@ function formatItinerary(text: string) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Audio player hook
+   Audio player
 ═══════════════════════════════════════════════════════════════ */
 function useAudioPlayer() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -226,33 +250,26 @@ function useAudioPlayer() {
     a.play().catch(() => setPlayingId(null));
   }, [tick]);
 
-  const stop = useCallback(() => {
-    audioRef.current?.pause();
-    setPlayingId(null);
-    cancelAnimationFrame(raf.current);
-  }, []);
-
-  const toggle = useCallback((base64: string, id: string) => {
-    if (playingId === id) stop(); else play(base64, id);
-  }, [playingId, play, stop]);
+  const stop = useCallback(() => { audioRef.current?.pause(); setPlayingId(null); cancelAnimationFrame(raf.current); }, []);
+  const toggle = useCallback((base64: string, id: string) => { if (playingId === id) stop(); else play(base64, id); }, [playingId, play, stop]);
 
   return { playingId, progress, duration, play, stop, toggle, isPlaying: !!playingId };
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Travel info card block
+   Travel info block
 ═══════════════════════════════════════════════════════════════ */
-function TravelInfoBlock({ info, location }: { info: TravelInfo; location: string }) {
+function TravelInfoBlock({ info }: { info: TravelInfo }) {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
         {[
-          { icon: Building2, label: "Capital / Hub", value: info.capital, color: "text-blue-500" },
-          { icon: Sun,       label: "Best Time",     value: info.bestTime, color: "text-amber-500" },
-          { icon: IndianRupee, label: "Avg Budget",  value: info.avgBudget, color: "text-emerald-500" },
-          { icon: Languages,  label: "Currency",     value: info.currency, color: "text-violet-500" },
+          { icon: Building2,   label: "Capital / Hub", value: info.capital,   color: "text-blue-500" },
+          { icon: Sun,         label: "Best Time",     value: info.bestTime,  color: "text-amber-500" },
+          { icon: IndianRupee, label: "Avg Budget",    value: info.avgBudget, color: "text-emerald-500" },
+          { icon: Languages,   label: "Currency",      value: info.currency,  color: "text-violet-500" },
         ].map(({ icon: Icon, label, value, color }) => (
-          <div key={label} className="bg-muted/50 rounded-xl p-3 border border-border/40">
+          <div key={label} className="glass-card rounded-xl p-3">
             <div className="flex items-center gap-1.5 mb-1">
               <Icon className={cn("w-3.5 h-3.5", color)} />
               <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wide">{label}</span>
@@ -308,7 +325,6 @@ function TravelInfoBlock({ info, location }: { info: TravelInfo; location: strin
 function ImageGallery({ images, location }: { images: string[]; location: string }) {
   const [loaded, setLoaded] = useState<Record<number, boolean>>({});
   const [errored, setErrored] = useState<Record<number, boolean>>({});
-
   return (
     <div>
       <div className="flex items-center gap-1.5 mb-2">
@@ -318,16 +334,14 @@ function ImageGallery({ images, location }: { images: string[]; location: string
       <div className="grid grid-cols-3 gap-1.5 rounded-xl overflow-hidden">
         {images.slice(0, 6).map((src, i) => (
           <div key={i} className={cn("relative bg-muted overflow-hidden", i === 0 ? "col-span-2 row-span-2 aspect-video" : "aspect-square")}>
-            {!loaded[i] && !errored[i] && (
-              <div className="absolute inset-0 bg-muted animate-pulse" />
-            )}
+            {!loaded[i] && !errored[i] && <div className="absolute inset-0 bg-muted animate-pulse" />}
             {!errored[i] && (
               <img
                 src={src}
-                alt={`${location} photo ${i + 1}`}
-                className={cn("w-full h-full object-cover transition-opacity duration-500 hover:scale-105 transition-transform", loaded[i] ? "opacity-100" : "opacity-0")}
-                onLoad={() => setLoaded(prev => ({ ...prev, [i]: true }))}
-                onError={() => setErrored(prev => ({ ...prev, [i]: true }))}
+                alt={`${location} ${i + 1}`}
+                className={cn("w-full h-full object-cover transition-all duration-500 hover:scale-105", loaded[i] ? "opacity-100" : "opacity-0")}
+                onLoad={() => setLoaded(p => ({ ...p, [i]: true }))}
+                onError={() => setErrored(p => ({ ...p, [i]: true }))}
                 loading="lazy"
               />
             )}
@@ -352,24 +366,17 @@ function MapEmbed({ mapUrl, location }: { mapUrl: string; location: string }) {
     <div>
       <button
         onClick={() => setShow(v => !v)}
-        className="w-full flex items-center justify-between gap-2 py-2 px-3 rounded-xl bg-muted/50 border border-border/40 hover:bg-muted transition-colors text-sm"
+        className="w-full flex items-center justify-between gap-2 py-2.5 px-4 rounded-xl glass-card hover:brightness-105 transition-all text-sm"
       >
         <div className="flex items-center gap-2">
           <Map className="w-4 h-4 text-primary" />
-          <span className="font-medium">{show ? "Hide" : "Show"} Map of {location}</span>
+          <span className="font-semibold">{show ? "Hide" : "Show"} Map of {location}</span>
         </div>
         {show ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
       </button>
       {show && (
         <div className="mt-2 rounded-xl overflow-hidden border border-border/40 shadow-sm">
-          <iframe
-            src={mapUrl}
-            title={`Map of ${location}`}
-            className="w-full h-56"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
+          <iframe src={mapUrl} title={`Map of ${location}`} className="w-full h-56" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
         </div>
       )}
     </div>
@@ -383,27 +390,20 @@ function ItineraryAccordion({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border border-border/50 rounded-xl overflow-hidden">
-      <button
-        onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3 bg-card hover:bg-muted/50 transition-colors"
-      >
+      <button onClick={() => setOpen(v => !v)} className="w-full flex items-center justify-between gap-2 px-4 py-3 bg-card hover:bg-muted/40 transition-colors">
         <div className="flex items-center gap-2">
           <Plane className="w-4 h-4 text-primary" />
           <span className="font-semibold text-sm">Full Itinerary</span>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
       </button>
-      {open && (
-        <div className="px-4 pb-4 pt-1 bg-card border-t border-border/40">
-          {formatItinerary(text)}
-        </div>
-      )}
+      {open && <div className="px-4 pb-4 pt-1 bg-card border-t border-border/40">{formatItinerary(text)}</div>}
     </div>
   );
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Rich AI response card
+   Rich response card
 ═══════════════════════════════════════════════════════════════ */
 function RichResponseCard({ msg, audio, msgP }: {
   msg: Message;
@@ -412,21 +412,17 @@ function RichResponseCard({ msg, audio, msgP }: {
 }) {
   const isThisPlaying = audio.playingId === msg.id;
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
   const hasRichData = !!(msg.location && (msg.travelInfo || (msg.images && msg.images.length > 0) || msg.mapUrl));
   const isMapMode = msg.personality === "map-mode";
 
   return (
     <div className="flex gap-2.5 msg-in">
-      <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 mt-5 border border-border/40", msgP?.iconBg ?? "bg-muted")}>
+      <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 mt-5 border border-border/40 shadow-sm", msgP?.iconBg ?? "bg-muted")}>
         {msgP?.emoji ?? "🤖"}
       </div>
-
       <div className="flex flex-col gap-1.5 max-w-[88%] min-w-0">
         <div className="flex items-center gap-2 px-1">
-          <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider">
-            {msgP?.label ?? "AI Guide"}
-          </span>
+          <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider">{msgP?.label ?? "AI Guide"}</span>
           {msg.location && (
             <span className="flex items-center gap-1 text-[10px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
               <MapPin className="w-2.5 h-2.5" />{msg.location}
@@ -434,31 +430,16 @@ function RichResponseCard({ msg, audio, msgP }: {
           )}
         </div>
 
-        <div className="bg-card border border-border/50 rounded-2xl rounded-tl-sm shadow-sm overflow-hidden">
-
+        <div className="glass-card rounded-2xl rounded-tl-sm overflow-hidden">
           {isMapMode && msg.mapUrl && (
             <>
-              <div className="relative">
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-border/40 bg-rose-50/50 dark:bg-rose-950/20">
-                  <Map className="w-4 h-4 text-rose-500" />
-                  <span className="font-semibold text-sm">Interactive Map · {msg.location}</span>
-                  <span className="ml-auto text-[10px] text-muted-foreground/60 font-medium">Scroll & zoom to explore</span>
-                </div>
-                <iframe
-                  src={msg.mapUrl}
-                  title={`Map of ${msg.location}`}
-                  className="w-full"
-                  style={{ height: "360px" }}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
+              <div className="flex items-center gap-2 px-4 py-3 border-b border-border/40 bg-rose-50/60 dark:bg-rose-950/20">
+                <Map className="w-4 h-4 text-rose-500" />
+                <span className="font-semibold text-sm">Interactive Map · {msg.location}</span>
+                <span className="ml-auto text-[10px] text-muted-foreground/60 font-medium">Scroll & zoom</span>
               </div>
-              {msg.text && (
-                <div className="px-4 py-3 text-sm text-muted-foreground border-t border-border/30 leading-relaxed">
-                  {formatItinerary(msg.text)}
-                </div>
-              )}
+              <iframe src={msg.mapUrl} title={`Map of ${msg.location}`} className="w-full" style={{ height: "360px" }} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+              {msg.text && <div className="px-4 py-3 text-sm text-muted-foreground border-t border-border/30 leading-relaxed">{formatItinerary(msg.text)}</div>}
             </>
           )}
 
@@ -466,15 +447,10 @@ function RichResponseCard({ msg, audio, msgP }: {
             <>
               {msg.images && msg.images.length > 0 && (
                 <div className="relative h-36 overflow-hidden bg-muted">
-                  <img
-                    src={msg.images[0]}
-                    alt={msg.location ?? "destination"}
-                    className="w-full h-full object-cover"
-                    onError={e => { (e.target as HTMLImageElement).style.display = "none"; }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60" />
+                  <img src={msg.images[0]} alt={msg.location ?? "destination"} className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/65" />
                   <div className="absolute bottom-0 left-0 right-0 p-4">
-                    <h2 className="font-serif text-2xl font-bold text-white drop-shadow">{msg.location}</h2>
+                    <h2 className="font-serif text-2xl font-bold text-white drop-shadow-lg">{msg.location}</h2>
                   </div>
                 </div>
               )}
@@ -484,69 +460,46 @@ function RichResponseCard({ msg, audio, msgP }: {
                   <button
                     onClick={() => audio.toggle(msg.audioBase64!, msg.id)}
                     className={cn(
-                      "w-full flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-200 text-sm font-semibold",
-                      isThisPlaying
-                        ? "bg-primary/10 border-primary/30 text-primary"
-                        : "bg-muted/50 border-border/50 text-foreground hover:border-primary/30 hover:text-primary"
+                      "w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all duration-200 text-sm font-semibold",
+                      isThisPlaying ? "bg-primary/10 border-primary/35 text-primary" : "glass-card border-border/40 text-foreground hover:border-primary/30 hover:text-primary"
                     )}
                   >
                     {isThisPlaying ? (
                       <>
-                        <span className={cn("flex items-end gap-0.5 h-4", msgP?.iconColor)}>
-                          <span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/>
-                          <span className="wave-bar"/><span className="wave-bar"/>
-                        </span>
+                        <span className={cn("flex items-end gap-0.5 h-4", msgP?.iconColor)}><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/></span>
                         <span className="flex-1 text-left">Playing voice guide…</span>
                         <Pause className="w-4 h-4 shrink-0" />
-                        {audio.duration > 0 && (
-                          <span className="font-mono text-xs opacity-60">{fmtTime(audio.duration - audio.progress)}</span>
-                        )}
+                        {audio.duration > 0 && <span className="font-mono text-xs opacity-60">{fmtTime(audio.duration - audio.progress)}</span>}
                       </>
                     ) : (
-                      <>
-                        <Volume2 className="w-4 h-4 shrink-0" />
-                        <span className="flex-1 text-left">Listen to voice guide</span>
-                        <Play className="w-4 h-4 shrink-0 opacity-50" />
-                      </>
+                      <><Volume2 className="w-4 h-4 shrink-0" /><span className="flex-1 text-left">Listen to voice guide</span><Play className="w-4 h-4 shrink-0 opacity-50" /></>
                     )}
                   </button>
                 )}
                 {isThisPlaying && audio.duration > 0 && (
                   <div className="h-1 bg-border rounded-full overflow-hidden -mt-2">
-                    <div
-                      className="h-full bg-primary rounded-full transition-all duration-300"
-                      style={{ width: `${(audio.progress / audio.duration) * 100}%` }}
-                    />
+                    <div className="h-full bg-primary rounded-full transition-all duration-300" style={{ width: `${(audio.progress / audio.duration) * 100}%` }} />
                   </div>
                 )}
 
-                {msg.travelInfo && <TravelInfoBlock info={msg.travelInfo} location={msg.location!} />}
+                {msg.travelInfo && <TravelInfoBlock info={msg.travelInfo} />}
 
                 {msg.roadmapImage && (
-                  <div className="rounded-xl overflow-hidden border border-border/50 shadow-sm">
+                  <div className="rounded-xl overflow-hidden border border-border/40 shadow-sm">
                     <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-emerald-50 to-rose-50 dark:from-emerald-950/30 dark:to-rose-950/30 border-b border-border/40">
                       <span className="text-base">🗺</span>
                       <span className="font-semibold text-sm">AI Travel Roadmap</span>
                       <div className="ml-auto flex items-center gap-3 text-[10px] font-semibold">
-                        <span className="flex items-center gap-1 text-emerald-600"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> Go Here</span>
-                        <span className="flex items-center gap-1 text-rose-600"><span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" /> Avoid</span>
+                        <span className="flex items-center gap-1 text-emerald-600"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Go Here</span>
+                        <span className="flex items-center gap-1 text-rose-600"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> Avoid</span>
                       </div>
                     </div>
-                    <img
-                      src={msg.roadmapImage}
-                      alt={`Travel roadmap for ${msg.location}`}
-                      className="w-full object-cover"
-                      onError={e => { (e.target as HTMLImageElement).parentElement!.style.display = "none"; }}
-                    />
+                    <img src={msg.roadmapImage} alt={`Roadmap for ${msg.location}`} className="w-full object-cover" onError={e => { (e.target as HTMLImageElement).parentElement!.style.display = "none"; }} />
                   </div>
                 )}
 
-                {msg.images && msg.images.length > 1 && (
-                  <ImageGallery images={msg.images} location={msg.location!} />
-                )}
-
+                {msg.images && msg.images.length > 1 && <ImageGallery images={msg.images} location={msg.location!} />}
                 {msg.mapUrl && <MapEmbed mapUrl={msg.mapUrl} location={msg.location!} />}
-
                 <ItineraryAccordion text={msg.text} />
               </div>
             </>
@@ -558,12 +511,7 @@ function RichResponseCard({ msg, audio, msgP }: {
               {msg.audioBase64 && !msg.voiceFailed && (
                 <button
                   onClick={() => audio.toggle(msg.audioBase64!, msg.id)}
-                  className={cn(
-                    "mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all",
-                    isThisPlaying
-                      ? "bg-primary/10 text-primary border-primary/25"
-                      : "text-muted-foreground border-border/50 hover:text-primary hover:border-primary/30"
-                  )}
+                  className={cn("mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all", isThisPlaying ? "bg-primary/10 text-primary border-primary/25" : "text-muted-foreground border-border/50 hover:text-primary hover:border-primary/30")}
                 >
                   {isThisPlaying ? <><Pause className="w-3 h-3" /> Stop</> : <><Play className="w-3 h-3" /><Volume2 className="w-3 h-3" /> Play</>}
                 </button>
@@ -604,28 +552,19 @@ export default function Home() {
   const activeLang = LANGUAGES.find(l => l.code === language)!;
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-  /* ── Update SR lang when language changes ─────────────────── */
   useEffect(() => {
-    if (recognitionRef.current) {
-      recognitionRef.current.lang = activeLang.srLang;
-    }
+    if (recognitionRef.current) recognitionRef.current.lang = activeLang.srLang;
   }, [language, activeLang.srLang]);
 
-  /* ── Switch personality with auto-query ──────────────────── */
   const switchPersonality = (newId: ChatRequestPersonality) => {
     if (newId === personality || sendChat.isPending) return;
     setPersonality(newId);
     const loc = lastLocationRef.current;
     if (!loc) return;
     const p = PERSONALITIES.find(x => x.id === newId)!;
-    const query = AUTO_QUERIES[newId](loc);
-    setMessages(prev => [...prev, {
-      id: `sys-${Date.now()}`,
-      role: "system",
-      text: `${p.emoji} Switched to ${p.label} · ${loc}`,
-    }]);
+    setMessages(prev => [...prev, { id: `sys-${Date.now()}`, role: "system", text: `${p.emoji} Switched to ${p.label} · ${loc}` }]);
     setInputValue(""); audio.stop();
-    sendChat.mutate({ data: { message: query, personality: newId, language } }, {
+    sendChat.mutate({ data: { message: AUTO_QUERIES[newId](loc), personality: newId, language } }, {
       onSuccess: (data) => {
         if (data.location) lastLocationRef.current = data.location;
         const msgId = (Date.now() + 1).toString();
@@ -633,11 +572,10 @@ export default function Home() {
         setMessages(prev => [...prev, aiMsg]);
         if (data.audioBase64 && !data.voiceFailed) audio.play(data.audioBase64, msgId);
       },
-      onError: () => toast({ title: "Something went wrong", description: "Could not get a response. Please try again.", variant: "destructive" }),
+      onError: () => toast({ title: "Something went wrong", description: "Could not get a response.", variant: "destructive" }),
     });
   };
 
-  /* ── Loading stage cycle ─────────────────────────────────── */
   useEffect(() => {
     if (sendChat.isPending) {
       setLoadingStage(0);
@@ -646,7 +584,6 @@ export default function Home() {
     return () => clearInterval(loadingTimerRef.current);
   }, [sendChat.isPending]);
 
-  /* ── Speech recognition ──────────────────────────────────── */
   useEffect(() => {
     if (!("SpeechRecognition" in window) && !("webkitSpeechRecognition" in window)) return;
     const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
@@ -665,18 +602,15 @@ export default function Home() {
     recognitionRef.current = rec;
   }, []);
 
-  /* ── Auto-scroll ─────────────────────────────────────────── */
   useEffect(() => { scrollRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, sendChat.isPending]);
 
-  /* ── Mic ─────────────────────────────────────────────────── */
   const toggleListen = () => {
     if (sendChat.isPending) return;
     if (isListening) { recognitionRef.current?.stop(); setIsListening(false); return; }
-    if (!recognitionRef.current) { toast({ title: "Not supported", description: "Speech recognition is unavailable.", variant: "destructive" }); return; }
+    if (!recognitionRef.current) { toast({ title: "Not supported", description: "Speech recognition unavailable.", variant: "destructive" }); return; }
     setInputValue(""); setIsListening(true); recognitionRef.current.start();
   };
 
-  /* ── Submit ──────────────────────────────────────────────── */
   const submitText = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || sendChat.isPending) return;
@@ -690,7 +624,7 @@ export default function Home() {
         setMessages(prev => [...prev, aiMsg]);
         if (data.audioBase64 && !data.voiceFailed) audio.play(data.audioBase64, msgId);
       },
-      onError: () => toast({ title: "Something went wrong", description: "Could not get a response. Please try again.", variant: "destructive" }),
+      onError: () => toast({ title: "Something went wrong", description: "Could not get a response.", variant: "destructive" }),
     });
   };
 
@@ -699,37 +633,40 @@ export default function Home() {
   return (
     <div className="travel-bg flex flex-col h-[100dvh] overflow-hidden">
 
+      {/* Ambient background orbs */}
+      <div className="travel-orb travel-orb-1" />
+      <div className="travel-orb travel-orb-2" />
+      <div className="travel-orb travel-orb-3" />
+
       {/* ── Header ─────────────────────────────────────────── */}
-      <header className="shrink-0 px-5 py-3 flex items-center justify-between border-b border-border/50 bg-background/70 backdrop-blur-xl z-20">
+      <header className="travel-content shrink-0 px-5 py-3 flex items-center justify-between header-glass z-20">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-md shadow-primary/25">
-            <Globe className="w-4 h-4 text-white" />
+          <div className="relative w-10 h-10 rounded-2xl brand-logo flex items-center justify-center shadow-lg">
+            <Globe className="w-5 h-5 text-white" />
+            <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white flex items-center justify-center">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+            </span>
           </div>
           <div>
-            <h1 className="font-serif text-base font-bold leading-tight">Wanderlust Voice</h1>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">AI Travel Companion</p>
+            <h1 className="font-serif text-base font-bold leading-tight gradient-text">Wanderlust Voice</h1>
+            <p className="text-[9px] text-muted-foreground/60 uppercase tracking-[0.2em] font-bold">AI Travel Companion</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Language indicator in header (after language is picked & chat started) */}
           {!isEmpty && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card border border-border/50 text-xs font-semibold">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-card text-xs font-semibold border-none">
               <span>{activeLang.flag}</span>
               <span className="text-muted-foreground">{activeLang.native}</span>
             </div>
           )}
-
           {audio.isPlaying && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border/50 shadow-sm">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass-card shadow-sm">
               <span className="flex items-end gap-0.5 h-4 text-primary">
-                <span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/>
-                <span className="wave-bar"/><span className="wave-bar"/>
+                <span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/>
               </span>
-              {audio.duration > 0 && (
-                <span className="text-[10px] font-mono text-muted-foreground">{fmtTime(audio.duration - audio.progress)}</span>
-              )}
-              <button onClick={audio.stop} className="w-5 h-5 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors">
+              {audio.duration > 0 && <span className="text-[10px] font-mono text-muted-foreground">{fmtTime(audio.duration - audio.progress)}</span>}
+              <button onClick={audio.stop} className="w-5 h-5 rounded-full bg-primary/15 hover:bg-primary/25 flex items-center justify-center text-primary transition-colors">
                 <VolumeX className="w-3 h-3" />
               </button>
             </div>
@@ -737,28 +674,36 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="flex-1 flex overflow-hidden">
+      <main className="travel-content flex-1 flex overflow-hidden">
 
         {/* ── Sidebar ──────────────────────────────────────── */}
-        <aside className="shrink-0 w-56 hidden md:flex flex-col gap-1.5 p-4 border-r border-border/40 bg-background/40 backdrop-blur-sm overflow-y-auto">
-          <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest px-2 mb-1">Guide Mode</p>
+        <aside className="shrink-0 w-56 hidden md:flex flex-col gap-1.5 p-4 border-r border-border/30 sidebar-glass overflow-y-auto z-10">
+          <p className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-[0.2em] px-2 mb-2">Guide Mode</p>
           {PERSONALITIES.map(p => {
             const active = personality === p.id;
             return (
-              <button key={p.id} onClick={() => switchPersonality(p.id)} disabled={sendChat.isPending} className={cn("w-full flex items-center gap-3 p-3 rounded-2xl text-left transition-all duration-200 border disabled:opacity-50 disabled:cursor-not-allowed", active ? `${p.activeBorder} bg-card shadow-sm` : "border-transparent hover:border-border/50 hover:bg-card/60 opacity-70 hover:opacity-100")}>
-                <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", p.iconBg)}>
-                  <span className="text-lg">{p.emoji}</span>
+              <button
+                key={p.id}
+                onClick={() => switchPersonality(p.id)}
+                disabled={sendChat.isPending}
+                className={cn(
+                  "w-full flex items-center gap-3 p-3 rounded-2xl text-left transition-all duration-200 border disabled:opacity-50 disabled:cursor-not-allowed",
+                  active ? `${p.activeBorder} personality-btn-active` : "border-transparent hover:bg-white/50 dark:hover:bg-white/5 opacity-65 hover:opacity-100"
+                )}
+              >
+                <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm", active ? `bg-gradient-to-br ${p.gradient}` : p.iconBg)}>
+                  <span className="text-lg" style={{ filter: active ? "brightness(0) invert(1)" : "none" }}>{p.emoji}</span>
                 </div>
                 <div className="min-w-0">
-                  <div className={cn("font-semibold text-sm", active && "text-foreground")}>{p.label}</div>
-                  <div className="text-[10px] text-muted-foreground truncate">{p.tagline}</div>
+                  <div className={cn("font-semibold text-sm", active ? "text-foreground" : "text-foreground/80")}>{p.label}</div>
+                  <div className="text-[10px] text-muted-foreground/60 truncate">{p.tagline}</div>
                 </div>
                 {active && <div className="w-1.5 h-1.5 rounded-full bg-primary ml-auto shrink-0 animate-pulse" />}
               </button>
             );
           })}
-          <div className="mt-auto pt-4 border-t border-border/30">
-            <p className="text-[10px] text-muted-foreground/40 text-center leading-relaxed">Speak a destination to get travel info, photos, map & voice guide.</p>
+          <div className="mt-auto pt-4 border-t border-border/25">
+            <p className="text-[9px] text-muted-foreground/35 text-center leading-relaxed">✈️ Speak a destination to get travel info, photos, map & voice guide.</p>
           </div>
         </aside>
 
@@ -766,46 +711,88 @@ export default function Home() {
         <div className="flex-1 flex flex-col min-w-0">
 
           {/* Mobile pill strip */}
-          <div className="md:hidden flex gap-2 px-3 py-2 border-b border-border/40 overflow-x-auto scrollbar-hide bg-background/50">
+          <div className="md:hidden flex gap-2 px-3 py-2 border-b border-border/30 overflow-x-auto scrollbar-hide bg-background/40 backdrop-blur-sm">
             {PERSONALITIES.map(p => {
               const active = personality === p.id;
               return (
-                <button key={p.id} onClick={() => switchPersonality(p.id)} disabled={sendChat.isPending} className={cn("shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all disabled:opacity-50 disabled:cursor-not-allowed", active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border/50 text-muted-foreground")}>
+                <button key={p.id} onClick={() => switchPersonality(p.id)} disabled={sendChat.isPending}
+                  className={cn("shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all disabled:opacity-50", active ? "bg-primary text-primary-foreground border-primary shadow-sm" : "glass-card border-border/40 text-muted-foreground")}>
                   <span>{p.emoji}</span>{p.label}
                 </button>
               );
             })}
           </div>
 
-          {/* ── Message list ─────────────────────────────── */}
+          {/* ── Messages ─────────────────────────────────── */}
           <div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 space-y-4">
 
-            {/* ── Empty state with language picker ──────── */}
+            {/* ── EMPTY STATE ────────────────────────────── */}
             {isEmpty && (
-              <div className="flex flex-col items-center justify-center h-full gap-6 text-center pb-6">
-                {/* Icon */}
-                <div className="relative">
-                  <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-xl shadow-primary/20">
-                    <Sparkles className="w-9 h-9 text-white" />
+              <div className="relative flex flex-col items-center justify-center h-full gap-5 text-center pb-4">
+
+                {/* Floating travel icons in background */}
+                {FLOAT_ICONS.map((fi, i) => (
+                  <span
+                    key={i}
+                    className="travel-icon-float select-none"
+                    style={{
+                      top: fi.top, left: (fi as any).left, right: (fi as any).right, bottom: (fi as any).bottom,
+                      fontSize: fi.size,
+                      ["--dur" as any]: fi.dur,
+                      ["--delay" as any]: fi.delay,
+                      ["--op-lo" as any]: fi.opLo,
+                      ["--op-hi" as any]: fi.opHi,
+                    }}
+                  >
+                    {fi.emoji}
+                  </span>
+                ))}
+
+                {/* Hero icon with orbit rings */}
+                <div className="relative flex items-center justify-center" style={{ width: 110, height: 110 }}>
+                  {/* Outer dashed orbit */}
+                  <div className="orbit-ring-1" style={{ width: 104, height: 104, top: 3, left: 3 }}>
+                    <span className="orbit-dot" style={{ top: -3.5, left: "50%", transform: "translateX(-50%)" }} />
                   </div>
-                  <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-xl bg-card border-2 border-background flex items-center justify-center text-lg shadow-md">
+                  {/* Inner orbit */}
+                  <div className="orbit-ring-2" style={{ width: 82, height: 82, top: 14, left: 14 }}>
+                    <span className="orbit-dot" style={{ width: 5, height: 5, bottom: -2.5, right: 8, background: "#6366f1", boxShadow: "0 0 6px #6366f180" }} />
+                  </div>
+                  {/* Core icon */}
+                  <div className="hero-icon-wrap relative w-16 h-16 rounded-3xl brand-logo flex items-center justify-center z-10 shadow-2xl">
+                    <Sparkles className="w-8 h-8 text-white" />
+                  </div>
+                  {/* Language flag badge */}
+                  <div className="absolute -bottom-1 -right-1 w-9 h-9 rounded-2xl glass-card flex items-center justify-center text-xl shadow-lg z-20 border-2 border-white/70 dark:border-white/10">
                     {activeLang.flag}
                   </div>
                 </div>
 
-                {/* Dynamic heading based on language */}
-                <div className="space-y-1.5">
-                  <h2 className="font-serif text-3xl font-bold transition-all duration-300">{activeLang.heading}</h2>
+                {/* Heading */}
+                <div className="space-y-2 relative z-10">
+                  <h2 className="font-serif text-4xl font-bold gradient-text leading-tight">{activeLang.heading}</h2>
                   <p className="text-muted-foreground text-sm max-w-xs leading-relaxed">{activeLang.sub}</p>
+                  <div className="flex items-center justify-center gap-1.5 mt-1">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Voice · Photos · Map · Guide
+                    </span>
+                  </div>
                 </div>
 
                 {/* Language picker */}
-                <LanguagePicker selected={language} onChange={setLanguage} />
+                <div className="relative z-10">
+                  <LanguagePicker selected={language} onChange={setLanguage} />
+                </div>
 
                 {/* Sample prompts */}
-                <div className="flex flex-wrap justify-center gap-2 max-w-md">
+                <div className="flex flex-wrap justify-center gap-2 max-w-md relative z-10">
                   {SAMPLE_PROMPTS.map(p => (
-                    <button key={p.text} onClick={() => submitText(p.text)} className="flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border/60 rounded-full text-xs font-medium text-foreground/80 hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all duration-200 shadow-sm">
+                    <button
+                      key={p.text}
+                      onClick={() => submitText(p.text)}
+                      className="prompt-chip flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-foreground/75"
+                    >
                       <span>{p.icon}</span>{p.text}
                     </button>
                   ))}
@@ -819,9 +806,9 @@ export default function Home() {
               if (msg.role === "system") {
                 return (
                   <div key={msg.id} className="flex items-center gap-3 py-1 msg-in">
-                    <div className="flex-1 h-px bg-border/40" />
-                    <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap px-1">{msg.text}</span>
-                    <div className="flex-1 h-px bg-border/40" />
+                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-border/60 to-transparent" />
+                    <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-wider whitespace-nowrap px-2">{msg.text}</span>
+                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-border/60 to-transparent" />
                   </div>
                 );
               }
@@ -829,8 +816,13 @@ export default function Home() {
                 return (
                   <div key={msg.id} className="flex flex-row-reverse gap-2.5 msg-in">
                     <div className="flex flex-col items-end gap-1 max-w-[75%]">
-                      <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider px-1">You</span>
-                      <div className="bg-primary text-primary-foreground px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm text-sm leading-relaxed">{msg.text}</div>
+                      <span className="text-[10px] text-muted-foreground/50 font-bold uppercase tracking-wider px-1">You</span>
+                      <div
+                        className="px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-md text-sm leading-relaxed text-white"
+                        style={{ background: "linear-gradient(135deg, hsl(22 90% 55%), hsl(35 100% 50%))" }}
+                      >
+                        {msg.text}
+                      </div>
                     </div>
                   </div>
                 );
@@ -841,10 +833,12 @@ export default function Home() {
             {/* Loading */}
             {sendChat.isPending && (
               <div className="flex gap-2.5 msg-in">
-                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 border border-border/40 mt-5", activePersonality.iconBg)}>{activePersonality.emoji}</div>
+                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 border border-border/30 mt-5 shadow-sm", activePersonality.iconBg)}>
+                  {activePersonality.emoji}
+                </div>
                 <div className="flex flex-col gap-1 items-start">
-                  <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider px-1">{activePersonality.label}</span>
-                  <div className="bg-card border border-border/50 rounded-2xl rounded-tl-sm shadow-sm px-5 py-4 min-w-[220px]">
+                  <span className="text-[10px] text-muted-foreground/50 font-bold uppercase tracking-wider px-1">{activePersonality.label}</span>
+                  <div className="glass-card rounded-2xl rounded-tl-sm px-5 py-4 min-w-[230px]">
                     <div className="flex items-center gap-3">
                       <div className="flex items-end gap-1 h-5">
                         <span className="think-dot w-2 h-2 rounded-full bg-primary/40" />
@@ -852,15 +846,15 @@ export default function Home() {
                         <span className="think-dot w-2 h-2 rounded-full bg-primary/90" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-foreground">{LOADING_STAGES[loadingStage].icon} {LOADING_STAGES[loadingStage].text}</p>
-                        <div className="h-1 w-28 bg-muted rounded-full overflow-hidden mt-1">
-                          <div className="h-full w-1/3 bg-primary/40 rounded-full" style={{ animation: "shimmer 1.4s ease-in-out infinite" }} />
+                        <p className="text-xs font-semibold text-foreground">{LOADING_STAGES[loadingStage].icon} {LOADING_STAGES[loadingStage].text}</p>
+                        <div className="h-1 w-28 bg-muted rounded-full overflow-hidden mt-1.5">
+                          <div className="h-full w-1/3 bg-gradient-to-r from-primary/40 to-primary rounded-full" style={{ animation: "shimmer 1.4s ease-in-out infinite" }} />
                         </div>
                       </div>
                     </div>
                     <div className="flex gap-1 mt-3">
                       {LOADING_STAGES.map((_, i) => (
-                        <div key={i} className={cn("h-1 flex-1 rounded-full transition-all duration-500", i <= loadingStage ? "bg-primary" : "bg-border")} />
+                        <div key={i} className={cn("h-1 flex-1 rounded-full transition-all duration-500", i <= loadingStage ? "bg-primary" : "bg-border/40")} />
                       ))}
                     </div>
                   </div>
@@ -871,46 +865,63 @@ export default function Home() {
             <div ref={scrollRef} className="h-1" />
           </div>
 
-          {/* ── Input ────────────────────────────────────────── */}
-          <div className="shrink-0 px-4 md:px-6 pb-4 pt-3 border-t border-border/40 bg-background/70 backdrop-blur-xl">
+          {/* ── Input bar ────────────────────────────────── */}
+          <div className="shrink-0 px-4 md:px-6 pb-5 pt-3 border-t border-border/25 bg-background/50 backdrop-blur-xl">
             <div className="max-w-3xl mx-auto space-y-2">
               {isListening && (
-                <div className="flex items-center justify-center gap-2 py-1 text-primary text-sm font-medium">
+                <div className="flex items-center justify-center gap-2 py-1 text-primary text-sm font-semibold">
                   <span className="flex items-end gap-0.5 h-4"><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/></span>
                   <span>Listening… speak your destination</span>
                 </div>
               )}
               <div className="flex items-center gap-3">
-                {/* Mic */}
+                {/* Mic button */}
                 <div className="relative shrink-0">
                   {isListening && (<><span className="mic-ring"/><span className="mic-ring mic-ring-2"/><span className="mic-ring mic-ring-3"/></>)}
                   <button
                     onClick={toggleListen}
                     disabled={sendChat.isPending}
-                    style={{ width: 52, height: 52 }}
-                    className={cn("relative rounded-full flex items-center justify-center transition-all duration-300 shadow-lg z-10", isListening ? "bg-primary text-white scale-110 shadow-primary/40" : sendChat.isPending ? "bg-muted text-muted-foreground cursor-not-allowed scale-95" : "bg-primary text-white hover:scale-105 hover:shadow-primary/30")}
+                    style={{ width: 54, height: 54 }}
+                    className={cn("relative rounded-full flex items-center justify-center z-10 mic-btn", isListening && "listening", sendChat.isPending && "opacity-50 cursor-not-allowed")}
                   >
-                    {sendChat.isPending ? <Clock className="w-5 h-5" style={{ animation: "spin 2s linear infinite" }} /> : isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                    {sendChat.isPending
+                      ? <Clock className="w-5 h-5 text-muted-foreground" style={{ animation: "spin 2s linear infinite" }} />
+                      : isListening ? <MicOff className="w-5 h-5 text-white" /> : <Mic className="w-5 h-5 text-white" />
+                    }
                   </button>
                 </div>
+
                 {/* Text input */}
-                <form onSubmit={e => { e.preventDefault(); submitText(inputValue); }} className="flex-1 flex items-center gap-2 bg-card border border-border/60 rounded-2xl pl-4 pr-2 py-2.5 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/30 transition-all">
-                  <span className="text-base shrink-0">{activeLang.flag}</span>
+                <form
+                  onSubmit={e => { e.preventDefault(); submitText(inputValue); }}
+                  className="flex-1 flex items-center gap-2.5 input-glass rounded-2xl pl-4 pr-2 py-2.5"
+                >
+                  <span className="text-lg shrink-0 leading-none">{activeLang.flag}</span>
                   <input
                     type="text"
                     value={inputValue}
                     onChange={e => setInputValue(e.target.value)}
                     placeholder={isListening ? "Listening…" : `Ask ${activePersonality.label} — try "Plan a trip to Switzerland"`}
                     disabled={isListening || sendChat.isPending}
-                    className="flex-1 bg-transparent border-none outline-none text-sm placeholder:text-muted-foreground/50 disabled:opacity-60"
+                    className="flex-1 bg-transparent border-none outline-none text-sm placeholder:text-muted-foreground/40 disabled:opacity-50"
                   />
-                  <Button type="submit" size="icon" disabled={!inputValue.trim() || sendChat.isPending} className="w-9 h-9 rounded-xl shrink-0 bg-primary hover:bg-primary/90 shadow-sm disabled:opacity-30">
+                  <Button
+                    type="submit"
+                    size="icon"
+                    disabled={!inputValue.trim() || sendChat.isPending}
+                    className="w-9 h-9 rounded-xl shrink-0 disabled:opacity-30 shadow-sm"
+                    style={{ background: "linear-gradient(135deg, hsl(22 90% 55%), hsl(35 100% 50%))" }}
+                  >
                     <Send className="w-3.5 h-3.5" />
                   </Button>
                 </form>
               </div>
-              <p className="text-[10px] text-muted-foreground/40 text-center">
-                {isListening ? "Tap mic again to cancel" : `${activeLang.flag} ${activeLang.native}  •  🎙 Speak or type  •  Get photos, map & voice guide`}
+
+              <p className="text-[10px] text-muted-foreground/35 text-center font-medium">
+                {isListening
+                  ? "Tap mic again to cancel • Speak clearly"
+                  : `${activeLang.flag} ${activeLang.native}  ·  🎙 Speak or type  ·  📸 Photos  ·  🗺 Map  ·  🔊 Voice guide`
+                }
               </p>
             </div>
           </div>
