@@ -1,6 +1,6 @@
 import { logger } from "./logger";
 
-const VOICE_ID = "XpvVfgKROLnF8kuThsmD";
+const VOICE_ID = "UgBBYS2sOqTuMpoF3BR0";
 
 export async function textToSpeechBase64(
   text: string,
