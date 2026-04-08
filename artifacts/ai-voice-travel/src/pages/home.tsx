@@ -458,73 +458,63 @@ export default function Home() {
       <div className="travel-orb travel-orb-2"/>
       <div className="travel-orb travel-orb-3"/>
 
-      {/* ── Header ─────────────────────────────────────── */}
-      <header className="travel-content shrink-0 px-4 py-2.5 flex items-center justify-between header-glass z-20">
-        <div className="flex items-center gap-2.5">
-          <div className="relative w-9 h-9 rounded-xl brand-logo flex items-center justify-center shadow-md">
-            <Globe className="w-4.5 h-4.5 text-white" style={{width:18,height:18}}/>
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white flex items-center justify-center">
-              <span className="w-1 h-1 rounded-full bg-white animate-pulse"/>
-            </span>
+      {/* ── Navbar ─────────────────────────────────────── */}
+      <header className="travel-content shrink-0 header-glass z-20 border-b border-border/15">
+        {/* Top row: logo + right controls */}
+        <div className="px-4 pt-2.5 pb-2 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="relative w-8 h-8 rounded-xl brand-logo flex items-center justify-center shadow-md shrink-0">
+              <Globe style={{width:16,height:16}} className="text-white"/>
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white flex items-center justify-center">
+                <span className="w-1 h-1 rounded-full bg-white animate-pulse"/>
+              </span>
+            </div>
+            <div>
+              <h1 className="font-serif text-sm font-bold leading-tight gradient-text">Wanderlust Voice</h1>
+              <p className="text-[8px] text-muted-foreground/45 uppercase tracking-widest font-semibold">AI Travel Companion</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-serif text-sm font-bold leading-tight gradient-text">Wanderlust Voice</h1>
-            <p className="text-[8px] text-muted-foreground/55 uppercase tracking-[0.22em] font-bold">AI Travel Companion</p>
+          <div className="flex items-center gap-2">
+            {!isEmpty&&(
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-border/10 border border-border/20 text-xs font-semibold">
+                <img src={flagUrl(activeLang.flagCode)} alt={activeLang.name} className="w-4 h-3 rounded-sm object-cover shadow-sm"/>
+                <span className="text-foreground/60 text-[10px]">{activeLang.native}</span>
+              </div>
+            )}
+            {audio.isPlaying&&(
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20">
+                <span className="flex items-end gap-0.5 h-3.5 text-primary"><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/></span>
+                {audio.duration>0&&<span className="text-[10px] font-mono text-muted-foreground">{fmtTime(audio.duration-audio.progress)}</span>}
+                <button onClick={audio.stop} className="w-4 h-4 rounded-full bg-primary/15 hover:bg-primary/25 flex items-center justify-center text-primary transition-colors"><VolumeX className="w-2.5 h-2.5"/></button>
+              </div>
+            )}
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          {!isEmpty&&(
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-card text-xs font-semibold">
-              <img src={flagUrl(activeLang.flagCode)} alt={activeLang.name} className="w-5 h-3.5 rounded-sm object-cover shadow-sm"/>
-              <span className="text-foreground/70">{activeLang.native}</span>
-            </div>
-          )}
-          {audio.isPlaying&&(
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass-card">
-              <span className="flex items-end gap-0.5 h-4 text-primary"><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/></span>
-              {audio.duration>0&&<span className="text-[10px] font-mono text-muted-foreground">{fmtTime(audio.duration-audio.progress)}</span>}
-              <button onClick={audio.stop} className="w-5 h-5 rounded-full bg-primary/15 hover:bg-primary/25 flex items-center justify-center text-primary transition-colors"><VolumeX className="w-3 h-3"/></button>
-            </div>
-          )}
+        {/* Mode tab bar — always visible on all screen sizes */}
+        <div className="px-3 pb-2 flex gap-1.5 overflow-x-auto scrollbar-hide">
+          {PERSONALITIES.map(p=>{
+            const active=personality===p.id;
+            return(
+              <button key={p.id} onClick={()=>switchPersonality(p.id)} disabled={sendChat.isPending}
+                className={cn("shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-200 disabled:opacity-50 whitespace-nowrap",
+                  active
+                    ? "text-white border-transparent shadow-sm"
+                    : "border-border/25 text-foreground/65 hover:text-foreground hover:border-border/50 hover:bg-white/50"
+                )}
+                style={active ? {background:"linear-gradient(135deg,hsl(22 90% 52%),hsl(35 100% 48%))"} : {}}
+              >
+                <span className="text-sm">{p.emoji}</span>
+                <span>{p.label}</span>
+                {active&&<span className="w-1.5 h-1.5 rounded-full bg-white/80 ml-0.5"/>}
+              </button>
+            );
+          })}
         </div>
       </header>
 
       <main className="travel-content flex-1 flex overflow-hidden">
-        {/* ── Sidebar ────────────────────────────────── */}
-        <aside className="shrink-0 w-52 hidden md:flex flex-col gap-1 p-3 border-r border-border/25 sidebar-glass overflow-y-auto z-10">
-          <p className="text-[9px] font-bold text-muted-foreground/45 uppercase tracking-[0.2em] px-2 mb-1.5">Guide Mode</p>
-          {PERSONALITIES.map(p=>{
-            const active=personality===p.id;
-            return (
-              <button key={p.id} onClick={()=>switchPersonality(p.id)} disabled={sendChat.isPending}
-                className={cn("w-full flex items-center gap-2.5 p-2.5 rounded-2xl text-left transition-all duration-200 border disabled:opacity-50 disabled:cursor-not-allowed",
-                  active?`${p.activeBorder} personality-btn-active`:"border-transparent hover:bg-white/45 dark:hover:bg-white/5 opacity-60 hover:opacity-100")}>
-                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-sm text-base transition-all",active?`bg-gradient-to-br ${p.gradient}`:p.iconBg)}>
-                  {p.emoji}
-                </div>
-                <div className="min-w-0">
-                  <div className={cn("font-semibold text-sm leading-tight",active?"text-foreground":"text-foreground/75")}>{p.label}</div>
-                  <div className="text-[9px] text-muted-foreground/55 truncate mt-0.5">{p.tagline}</div>
-                </div>
-                {active&&<div className="w-1.5 h-1.5 rounded-full bg-primary ml-auto shrink-0 animate-pulse"/>}
-              </button>
-            );
-          })}
-          <div className="mt-auto pt-3 border-t border-border/20">
-            <p className="text-[9px] text-muted-foreground/30 text-center leading-relaxed">✈️ Speak or type any destination</p>
-          </div>
-        </aside>
-
-        {/* ── Chat area ──────────────────────────────── */}
+        {/* ── Chat area (full width now, no sidebar) ── */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-          {/* Mobile mode strip */}
-          <div className="md:hidden flex gap-2 px-3 py-2 border-b border-border/15 overflow-x-auto scrollbar-hide bg-background shrink-0">
-            {PERSONALITIES.map(p=>{const active=personality===p.id;return(
-              <button key={p.id} onClick={()=>switchPersonality(p.id)} disabled={sendChat.isPending} className={cn("shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all disabled:opacity-50",active?"bg-primary text-white border-primary shadow-sm":"glass-card border-border/35 text-muted-foreground")}>
-                <span>{p.emoji}</span>{p.label}
-              </button>
-            );})}
-          </div>
 
           {/* ── EMPTY STATE — its own full flex-1 area ── */}
           {isEmpty&&(
