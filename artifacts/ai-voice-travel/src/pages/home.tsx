@@ -106,10 +106,7 @@ const AUTO_QUERIES: Record<ChatRequestPersonality,(loc:string)=>string> = {
 ═══════════════════════════════════════════════════════════════ */
 function LanguagePicker({ selected, onChange }: { selected: LangCode; onChange: (c:LangCode)=>void }) {
   return (
-    <div className="w-full max-w-[460px]">
-      <p className="text-[9px] font-bold text-muted-foreground/40 uppercase tracking-widest text-center mb-2 flex items-center justify-center gap-1">
-        <Globe className="w-2.5 h-2.5" /> Choose your language
-      </p>
+    <div className="w-full max-w-[480px]">
       <div className="grid grid-cols-4 gap-1.5">
         {LANGUAGES.map(lang => {
           const active = selected === lang.code;
@@ -118,29 +115,24 @@ function LanguagePicker({ selected, onChange }: { selected: LangCode; onChange: 
               key={lang.code}
               onClick={() => onChange(lang.code as LangCode)}
               className={cn(
-                "group relative flex flex-col items-center gap-1 pt-2 pb-1.5 px-1 rounded-xl border-2 transition-all duration-200 overflow-hidden select-none",
+                "group relative flex items-center gap-2 px-2.5 py-2 rounded-xl border transition-all duration-200 overflow-hidden select-none text-left",
                 active
-                  ? "border-transparent scale-[1.05] shadow-md"
-                  : "border-border/25 bg-white/45 dark:bg-white/5 hover:scale-[1.02] hover:shadow-sm hover:border-border/50"
+                  ? "border-transparent shadow-sm"
+                  : "border-border/20 bg-white/60 dark:bg-white/5 hover:bg-white/80 hover:shadow-sm"
               )}
               style={active ? {
-                background: `linear-gradient(160deg, ${lang.glow}20, ${lang.glow}0A)`,
-                borderColor: `${lang.glow}55`,
-                boxShadow: `0 0 0 1px ${lang.glow}28, 0 4px 16px ${lang.glow}22`,
+                background: `linear-gradient(135deg, ${lang.glow}18, ${lang.glow}08)`,
+                borderColor: `${lang.glow}50`,
+                boxShadow: `0 0 0 1.5px ${lang.glow}30`,
               } : {}}
             >
-              {!active && <span className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-br from-white/25 via-transparent to-transparent transition-opacity duration-200 pointer-events-none" />}
-              {active && <span className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at 50% 10%, ${lang.glow}20, transparent 70%)` }} />}
-
-              <div className={cn("relative z-10 rounded overflow-hidden shadow-sm transition-all duration-200", active ? "shadow-md scale-105" : "group-hover:scale-103")} style={{ width: 32, height: 22 }}>
+              <div className="relative shrink-0 rounded overflow-hidden" style={{ width: 28, height: 20 }}>
                 <img src={flagUrl(lang.flagCode)} alt={lang.name} className="w-full h-full object-cover" loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
-                <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
               </div>
-
-              <span className={cn("text-[10px] font-bold leading-none relative z-10", active ? "text-foreground" : "text-foreground/75")}>{lang.native}</span>
-              <span className="text-[8px] font-semibold relative z-10 uppercase tracking-wide" style={{ color: active ? lang.glow : undefined, opacity: active ? 0.85 : 0.35 }}>{lang.name}</span>
-
-              {active && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full" style={{ background: lang.glow }} />}
+              <div className="min-w-0">
+                <div className={cn("text-[10px] font-bold leading-tight truncate", active ? "text-foreground" : "text-foreground/70")}>{lang.native}</div>
+                <div className="text-[8px] uppercase tracking-wide truncate" style={{ color: active ? lang.glow : undefined, opacity: active ? 1 : 0.4 }}>{lang.name}</div>
+              </div>
             </button>
           );
         })}
@@ -551,32 +543,32 @@ export default function Home() {
                 ))}
               </div>
 
-              {/* All content — top-aligned, compact, always fits in view */}
-              <div className="relative z-10 flex flex-col items-center gap-3 text-center px-4 pt-5 pb-4">
+              {/* All content — compact, guaranteed to fit any viewport */}
+              <div className="relative z-10 flex flex-col gap-2.5 px-4 pt-4 pb-3 w-full max-w-[500px] mx-auto">
 
                 {/* Hero row: icon + heading side by side */}
-                <div className="flex items-center gap-4 text-left w-full max-w-[460px]">
-                  {/* Orbit icon — compact */}
-                  <div className="relative flex items-center justify-center shrink-0" style={{width:68,height:68}}>
-                    <div className="orbit-ring-1" style={{width:64,height:64,top:2,left:2}}>
+                <div className="flex items-center gap-3">
+                  {/* Orbit icon */}
+                  <div className="relative flex items-center justify-center shrink-0" style={{width:60,height:60}}>
+                    <div className="orbit-ring-1" style={{width:56,height:56,top:2,left:2}}>
                       <span className="orbit-dot" style={{top:-3,left:"50%",transform:"translateX(-50%)"}}/>
                     </div>
-                    <div className="orbit-ring-2" style={{width:46,height:46,top:11,left:11}}>
-                      <span className="orbit-dot" style={{width:4,height:4,bottom:-2,right:3,background:"#6366f1",boxShadow:"0 0 5px #6366f180"}}/>
+                    <div className="orbit-ring-2" style={{width:40,height:40,top:10,left:10}}>
+                      <span className="orbit-dot" style={{width:3,height:3,bottom:-1,right:2,background:"#6366f1",boxShadow:"0 0 4px #6366f180"}}/>
                     </div>
-                    <div className="hero-icon-wrap rounded-2xl brand-logo flex items-center justify-center z-10 shadow-xl relative" style={{width:44,height:44}}>
-                      <Sparkles className="w-5 h-5 text-white"/>
+                    <div className="hero-icon-wrap rounded-2xl brand-logo flex items-center justify-center z-10 shadow-lg relative" style={{width:40,height:40}}>
+                      <Sparkles className="w-4.5 h-4.5 text-white" style={{width:18,height:18}}/>
                     </div>
-                    <div className="absolute -bottom-1 -right-1.5 rounded-lg glass-card flex items-center justify-center shadow-md z-20 border border-white/60 dark:border-white/10 p-0.5" style={{width:24,height:24}}>
+                    <div className="absolute -bottom-1 -right-1 rounded-md glass-card flex items-center justify-center shadow z-20 border border-white/60 dark:border-white/10 p-0.5" style={{width:20,height:20}}>
                       <img src={flagUrl(activeLang.flagCode)} alt={activeLang.name} className="w-full h-auto rounded-sm object-cover"/>
                     </div>
                   </div>
 
-                  {/* Heading text */}
-                  <div className="flex-1">
-                    <h2 className="font-serif text-2xl font-bold gradient-text leading-tight">{activeLang.heading}</h2>
-                    <p className="text-muted-foreground/60 text-xs mt-0.5">{activeLang.sub}</p>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-full bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/30 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold">
+                  {/* Heading */}
+                  <div className="flex-1 min-w-0">
+                    <h2 className="font-serif text-xl font-bold gradient-text leading-tight">{activeLang.heading}</h2>
+                    <p className="text-muted-foreground/55 text-xs mt-0.5 leading-snug">{activeLang.sub}</p>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/30 text-emerald-700 dark:text-emerald-400 text-[8px] font-bold">
                       <span className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse"/>
                       Voice · Photos · Map · Guide
                     </span>
@@ -584,14 +576,12 @@ export default function Home() {
                 </div>
 
                 {/* Language picker */}
-                <div className="w-full flex justify-center">
-                  <LanguagePicker selected={language} onChange={setLanguage}/>
-                </div>
+                <LanguagePicker selected={language} onChange={setLanguage}/>
 
-                {/* Sample prompts */}
-                <div className="flex flex-wrap justify-center gap-1.5 max-w-[460px]">
+                {/* Sample prompts — single horizontal scroll row, never wraps */}
+                <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-0.5">
                   {SAMPLE_PROMPTS.map(p=>(
-                    <button key={p.text} onClick={()=>submitText(p.text)} className="prompt-chip flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-foreground/70">
+                    <button key={p.text} onClick={()=>submitText(p.text)} className="prompt-chip shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-foreground/70 whitespace-nowrap">
                       <span>{p.icon}</span>{p.text}
                     </button>
                   ))}
