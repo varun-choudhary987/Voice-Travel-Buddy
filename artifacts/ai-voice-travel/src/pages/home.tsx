@@ -543,9 +543,9 @@ export default function Home() {
         </aside>
 
         {/* ── Chat area ──────────────────────────────── */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Mobile mode strip */}
-          <div className="md:hidden flex gap-2 px-3 py-2 border-b border-border/25 overflow-x-auto scrollbar-hide bg-background/40 backdrop-blur-sm">
+          <div className="md:hidden flex gap-2 px-3 py-2 border-b border-border/25 overflow-x-auto scrollbar-hide bg-background/40 backdrop-blur-sm shrink-0">
             {PERSONALITIES.map(p=>{const active=personality===p.id;return(
               <button key={p.id} onClick={()=>switchPersonality(p.id)} disabled={sendChat.isPending} className={cn("shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all disabled:opacity-50",active?"bg-primary text-white border-primary shadow-sm":"glass-card border-border/35 text-muted-foreground")}>
                 <span>{p.emoji}</span>{p.label}
@@ -553,110 +553,115 @@ export default function Home() {
             );})}
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto px-4 md:px-5 py-4 space-y-4">
+          {/* ── EMPTY STATE — its own full flex-1 area ── */}
+          {isEmpty&&(
+            <div className="flex-1 overflow-y-auto relative">
+              {/* Floating background icons */}
+              <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+                {FLOAT_ICONS.map((fi,i)=>(
+                  <span key={i} className="travel-icon-float absolute" style={{
+                    top:(fi as any).top, left:(fi as any).left, right:(fi as any).right, bottom:(fi as any).bottom,
+                    fontSize:fi.size,
+                    ["--dur" as any]:fi.dur,
+                    ["--delay" as any]:fi.delay,
+                    ["--op-lo" as any]:"0.15",
+                    ["--op-hi" as any]:fi.op,
+                  }}>{fi.emoji}</span>
+                ))}
+              </div>
 
-            {/* ── EMPTY STATE ─────────────────────────── */}
-            {isEmpty&&(
-              <div className="relative flex flex-col items-center gap-4 text-center pt-6 pb-4">
-                {/* Floating background icons (pointer-events-none, absolute within parent) */}
-                <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                  {FLOAT_ICONS.map((fi,i)=>(
-                    <span key={i} className="travel-icon-float" style={{
-                      top:(fi as any).top, left:(fi as any).left, right:(fi as any).right, bottom:(fi as any).bottom,
-                      fontSize:fi.size,
-                      ["--dur" as any]:fi.dur,
-                      ["--delay" as any]:fi.delay,
-                      ["--op-lo" as any]:"0.15",
-                      ["--op-hi" as any]:fi.op,
-                    }}>{fi.emoji}</span>
-                  ))}
-                </div>
+              {/* Content — top-aligned, always visible from scroll top */}
+              <div className="relative z-10 flex flex-col items-center gap-4 text-center px-4 pt-8 pb-6">
 
                 {/* Orbit icon */}
-                <div className="relative flex items-center justify-center shrink-0 z-10" style={{width:76,height:76}}>
-                  <div className="orbit-ring-1" style={{width:72,height:72,top:2,left:2}}>
+                <div className="relative flex items-center justify-center shrink-0" style={{width:82,height:82}}>
+                  <div className="orbit-ring-1" style={{width:78,height:78,top:2,left:2}}>
                     <span className="orbit-dot" style={{top:-3,left:"50%",transform:"translateX(-50%)"}}/>
                   </div>
-                  <div className="orbit-ring-2" style={{width:54,height:54,top:11,left:11}}>
+                  <div className="orbit-ring-2" style={{width:58,height:58,top:12,left:12}}>
                     <span className="orbit-dot" style={{width:4,height:4,bottom:-2,right:5,background:"#6366f1",boxShadow:"0 0 6px #6366f180"}}/>
                   </div>
-                  <div className="hero-icon-wrap w-12 h-12 rounded-2xl brand-logo flex items-center justify-center z-10 shadow-xl relative">
+                  <div className="hero-icon-wrap w-13 h-13 rounded-2xl brand-logo flex items-center justify-center z-10 shadow-xl relative" style={{width:52,height:52}}>
                     <Sparkles className="w-6 h-6 text-white"/>
                   </div>
-                  <div className="absolute -bottom-1 -right-1.5 w-7 h-7 rounded-xl glass-card flex items-center justify-center shadow-md z-20 border border-white/60 dark:border-white/10 p-0.5">
+                  <div className="absolute -bottom-1 -right-2 w-7 h-7 rounded-xl glass-card flex items-center justify-center shadow-md z-20 border border-white/60 dark:border-white/10 p-0.5">
                     <img src={flagUrl(activeLang.flagCode)} alt={activeLang.name} className="w-full h-auto rounded-sm object-cover"/>
                   </div>
                 </div>
 
                 {/* Heading */}
-                <div className="space-y-1 relative z-10 -mt-1">
-                  <h2 className="font-serif text-3xl font-bold gradient-text leading-tight">{activeLang.heading}</h2>
+                <div className="space-y-1.5">
+                  <h2 className="font-serif text-4xl font-bold gradient-text leading-tight">{activeLang.heading}</h2>
                   <p className="text-muted-foreground/65 text-sm">{activeLang.sub}</p>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold backdrop-blur-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"/>
-                    Voice · Photos · Map · Guide
-                  </span>
+                  <div className="flex justify-center">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold backdrop-blur-sm">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"/>
+                      Voice · Photos · Map · Guide
+                    </span>
+                  </div>
                 </div>
 
                 {/* Language picker */}
-                <div className="relative z-10 w-full flex justify-center px-2">
+                <div className="w-full flex justify-center">
                   <LanguagePicker selected={language} onChange={setLanguage}/>
                 </div>
 
                 {/* Sample prompts */}
-                <div className="flex flex-wrap justify-center gap-2 max-w-[420px] relative z-10">
+                <div className="flex flex-wrap justify-center gap-2 max-w-[440px]">
                   {SAMPLE_PROMPTS.map(p=>(
-                    <button key={p.text} onClick={()=>submitText(p.text)} className="prompt-chip flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-foreground/70">
+                    <button key={p.text} onClick={()=>submitText(p.text)} className="prompt-chip flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-foreground/70">
                       <span>{p.icon}</span>{p.text}
                     </button>
                   ))}
                 </div>
               </div>
-            )}
+            </div>
+          )}
 
-            {/* Chat messages */}
-            {messages.map(msg=>{
-              const msgP=PERSONALITIES.find(p=>p.id===msg.personality);
-              if(msg.role==="system") return (
-                <div key={msg.id} className="flex items-center gap-3 py-1 msg-in">
-                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-border/50 to-transparent"/>
-                  <span className="text-[10px] font-bold text-muted-foreground/45 uppercase tracking-wider whitespace-nowrap px-2">{msg.text}</span>
-                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-border/50 to-transparent"/>
-                </div>
-              );
-              if(msg.role==="user") return (
-                <div key={msg.id} className="flex flex-row-reverse gap-2.5 msg-in">
-                  <div className="flex flex-col items-end gap-1 max-w-[75%]">
-                    <span className="text-[10px] text-muted-foreground/45 font-bold uppercase tracking-wider px-1">You</span>
-                    <div className="px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-md text-sm leading-relaxed text-white" style={{background:"linear-gradient(135deg,hsl(22 90% 55%),hsl(35 100% 50%))"}}>{msg.text}</div>
+          {/* ── Messages (only shown when there are messages/loading) ── */}
+          {!isEmpty&&(
+            <div className="flex-1 overflow-y-auto px-4 md:px-5 py-4 space-y-4">
+              {messages.map(msg=>{
+                const msgP=PERSONALITIES.find(p=>p.id===msg.personality);
+                if(msg.role==="system") return (
+                  <div key={msg.id} className="flex items-center gap-3 py-1 msg-in">
+                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-border/50 to-transparent"/>
+                    <span className="text-[10px] font-bold text-muted-foreground/45 uppercase tracking-wider whitespace-nowrap px-2">{msg.text}</span>
+                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-border/50 to-transparent"/>
                   </div>
-                </div>
-              );
-              return <RichResponseCard key={msg.id} msg={msg} audio={audio} msgP={msgP}/>;
-            })}
-
-            {/* Loading indicator */}
-            {sendChat.isPending&&(
-              <div className="flex gap-2.5 msg-in">
-                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 border border-border/25 mt-5 shadow-sm",activeP.iconBg)}>{activeP.emoji}</div>
-                <div className="flex flex-col gap-1 items-start">
-                  <span className="text-[10px] text-muted-foreground/45 font-bold uppercase tracking-wider px-1">{activeP.label}</span>
-                  <div className="glass-card rounded-2xl rounded-tl-sm px-5 py-4 min-w-[220px]">
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-end gap-1 h-5"><span className="think-dot w-2 h-2 rounded-full bg-primary/40"/><span className="think-dot w-2 h-2 rounded-full bg-primary/65"/><span className="think-dot w-2 h-2 rounded-full bg-primary/90"/></div>
-                      <div>
-                        <p className="text-xs font-semibold text-foreground">{LOADING_STAGES[loadingStage].icon} {LOADING_STAGES[loadingStage].text}</p>
-                        <div className="h-1 w-28 bg-muted rounded-full overflow-hidden mt-1.5"><div className="h-full w-1/3 bg-gradient-to-r from-primary/40 to-primary rounded-full" style={{animation:"shimmer 1.4s ease-in-out infinite"}}/></div>
-                      </div>
+                );
+                if(msg.role==="user") return (
+                  <div key={msg.id} className="flex flex-row-reverse gap-2.5 msg-in">
+                    <div className="flex flex-col items-end gap-1 max-w-[75%]">
+                      <span className="text-[10px] text-muted-foreground/45 font-bold uppercase tracking-wider px-1">You</span>
+                      <div className="px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-md text-sm leading-relaxed text-white" style={{background:"linear-gradient(135deg,hsl(22 90% 55%),hsl(35 100% 50%))"}}>{msg.text}</div>
                     </div>
-                    <div className="flex gap-1 mt-3">{LOADING_STAGES.map((_,i)=><div key={i} className={cn("h-1 flex-1 rounded-full transition-all duration-500",i<=loadingStage?"bg-primary":"bg-border/35")}/>)}</div>
+                  </div>
+                );
+                return <RichResponseCard key={msg.id} msg={msg} audio={audio} msgP={msgP}/>;
+              })}
+
+              {sendChat.isPending&&(
+                <div className="flex gap-2.5 msg-in">
+                  <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 border border-border/25 mt-5 shadow-sm",activeP.iconBg)}>{activeP.emoji}</div>
+                  <div className="flex flex-col gap-1 items-start">
+                    <span className="text-[10px] text-muted-foreground/45 font-bold uppercase tracking-wider px-1">{activeP.label}</span>
+                    <div className="glass-card rounded-2xl rounded-tl-sm px-5 py-4 min-w-[220px]">
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-end gap-1 h-5"><span className="think-dot w-2 h-2 rounded-full bg-primary/40"/><span className="think-dot w-2 h-2 rounded-full bg-primary/65"/><span className="think-dot w-2 h-2 rounded-full bg-primary/90"/></div>
+                        <div>
+                          <p className="text-xs font-semibold text-foreground">{LOADING_STAGES[loadingStage].icon} {LOADING_STAGES[loadingStage].text}</p>
+                          <div className="h-1 w-28 bg-muted rounded-full overflow-hidden mt-1.5"><div className="h-full w-1/3 bg-gradient-to-r from-primary/40 to-primary rounded-full" style={{animation:"shimmer 1.4s ease-in-out infinite"}}/></div>
+                        </div>
+                      </div>
+                      <div className="flex gap-1 mt-3">{LOADING_STAGES.map((_,i)=><div key={i} className={cn("h-1 flex-1 rounded-full transition-all duration-500",i<=loadingStage?"bg-primary":"bg-border/35")}/>)}</div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-            <div ref={scrollRef} className="h-1"/>
-          </div>
+              )}
+              <div ref={scrollRef} className="h-1"/>
+            </div>
+          )}
 
           {/* ── Input bar ────────────────────────────── */}
           <div className="shrink-0 px-4 pb-4 pt-2.5 border-t border-border/20 bg-background/45 backdrop-blur-xl">
