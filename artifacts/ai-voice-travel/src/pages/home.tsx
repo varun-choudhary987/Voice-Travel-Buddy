@@ -461,7 +461,7 @@ export default function Home() {
   const isEmpty=messages.length===0&&!sendChat.isPending;
 
   return (
-    <div className="travel-bg flex flex-col h-[100dvh] overflow-hidden">
+    <div className="travel-bg flex flex-col h-full overflow-hidden">
       <div className="travel-orb travel-orb-1"/>
       <div className="travel-orb travel-orb-2"/>
       <div className="travel-orb travel-orb-3"/>

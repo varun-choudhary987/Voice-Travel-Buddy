@@ -163,7 +163,9 @@
 
 @layer base {
   * { @apply border-border; }
-  body { @apply bg-background text-foreground font-sans antialiased; }
+  html { height: 100%; overflow: hidden; }
+  body { @apply bg-background text-foreground font-sans antialiased; height: 100%; overflow: hidden; }
+  #root { height: 100%; overflow: hidden; }
 }
 
 /* ═══════════════════════════════════════════════════════════
