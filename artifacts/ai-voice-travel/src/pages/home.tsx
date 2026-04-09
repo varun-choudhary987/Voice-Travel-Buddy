@@ -25,6 +25,7 @@ type Message = {
   images?: string[];
   mapUrl?: string | null;
   roadmapImage?: string | null;
+  voiceMode?: boolean;
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -698,6 +699,7 @@ export default function Home() {
   const [inputValue, setInputValue] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [loadingStage, setLoadingStage] = useState(0);
+  const [lastPlace, setLastPlace] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const loadingTimerRef = useRef<any>(null);
@@ -730,9 +732,9 @@ export default function Home() {
       text: `${p.emoji} Switched to ${p.label} · ${loc}`,
     }]);
     setInputValue(""); audio.stop();
-    sendChat.mutate({ data: { message: query, personality: newId, language } }, {
+    sendChat.mutate({ data: { message: query, personality: newId, language, inputType: "text" } }, {
       onSuccess: (data) => {
-        if (data.location) lastLocationRef.current = data.location;
+        if (data.location) { lastLocationRef.current = data.location; setLastPlace(data.location); }
         const msgId = (Date.now() + 1).toString();
         const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality: newId, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl, roadmapImage: data.roadmapImage };
         setMessages(prev => [...prev, aiMsg]);
@@ -760,7 +762,7 @@ export default function Home() {
     rec.onresult = (e: any) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) { const f = e.results[i][0].transcript.trim(); setInputValue(f); setIsListening(false); submitText(f); return; }
+        if (e.results[i].isFinal) { const f = e.results[i][0].transcript.trim(); setInputValue(f); setIsListening(false); submitVoice(f); return; }
         interim += e.results[i][0].transcript;
       }
       setInputValue(interim);
@@ -781,17 +783,34 @@ export default function Home() {
     setInputValue(""); setIsListening(true); recognitionRef.current.start();
   };
 
-  /* ── Submit ──────────────────────────────────────────────── */
+  /* ── Submit (text = full plan) ───────────────────────────── */
   const submitText = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || sendChat.isPending) return;
     setMessages(prev => [...prev, { id: Date.now().toString(), role: "user", text: trimmed }]);
     setInputValue(""); audio.stop();
-    sendChat.mutate({ data: { message: trimmed, personality, language } }, {
+    sendChat.mutate({ data: { message: trimmed, personality, language, inputType: "text" } }, {
       onSuccess: (data) => {
-        if (data.location) lastLocationRef.current = data.location;
+        if (data.location) { lastLocationRef.current = data.location; setLastPlace(data.location); }
         const msgId = (Date.now() + 1).toString();
-        const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl, roadmapImage: data.roadmapImage };
+        const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: data.location, travelInfo: data.travelInfo, images: data.images, mapUrl: data.mapUrl, roadmapImage: data.roadmapImage, voiceMode: false };
+        setMessages(prev => [...prev, aiMsg]);
+        if (data.audioBase64 && !data.voiceFailed) audio.play(data.audioBase64, msgId);
+      },
+      onError: () => toast({ title: "Something went wrong", description: "Could not get a response. Please try again.", variant: "destructive" }),
+    });
+  };
+
+  /* ── Submit (voice = quick Q&A) ──────────────────────────── */
+  const submitVoice = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || sendChat.isPending) return;
+    setMessages(prev => [...prev, { id: Date.now().toString(), role: "user", text: trimmed, voiceMode: true }]);
+    setInputValue(""); audio.stop();
+    sendChat.mutate({ data: { message: trimmed, personality, language, inputType: "voice", lastPlace: lastPlace ?? undefined } }, {
+      onSuccess: (data) => {
+        const msgId = (Date.now() + 1).toString();
+        const aiMsg: Message = { id: msgId, role: "assistant", text: data.text, personality, audioBase64: data.audioBase64, voiceFailed: data.voiceFailed, location: null, travelInfo: null, images: [], mapUrl: null, roadmapImage: null, voiceMode: true };
         setMessages(prev => [...prev, aiMsg]);
         if (data.audioBase64 && !data.voiceFailed) audio.play(data.audioBase64, msgId);
       },
@@ -938,8 +957,31 @@ export default function Home() {
                 return (
                   <div key={msg.id} className="flex flex-row-reverse gap-2.5 msg-in">
                     <div className="flex flex-col items-end gap-1 max-w-[75%]">
-                      <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider px-1">{t.you}</span>
+                      <div className="flex items-center gap-1.5 px-1">
+                        {msg.voiceMode && <Mic className="w-3 h-3 text-primary/60" />}
+                        <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider">{t.you}</span>
+                      </div>
                       <div className="bg-primary text-primary-foreground px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm text-sm leading-relaxed">{msg.text}</div>
+                    </div>
+                  </div>
+                );
+              }
+              if (msg.voiceMode) {
+                const p = PERSONALITIES.find(x => x.id === (msg.personality ?? personality))!;
+                return (
+                  <div key={msg.id} className="flex gap-2.5 msg-in">
+                    <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 border border-border/40 mt-5", p.iconBg)}>{p.emoji}</div>
+                    <div className="flex flex-col gap-1 items-start max-w-[82%]">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider px-1">{p.label}</span>
+                        <span className="text-[10px] text-primary/60 font-semibold flex items-center gap-1"><Mic className="w-3 h-3" /> Voice Q&A</span>
+                      </div>
+                      <div className="bg-card border border-border/50 rounded-2xl rounded-tl-sm shadow-sm px-4 py-3 text-sm leading-relaxed text-foreground">{msg.text}</div>
+                      {msg.audioBase64 && !msg.voiceFailed && (
+                        <button onClick={() => audio.isPlaying && audio.currentId === msg.id ? audio.stop() : audio.play(msg.audioBase64!, msg.id)} className="flex items-center gap-1.5 text-[10px] text-primary/70 hover:text-primary font-semibold px-1 mt-0.5 transition-colors">
+                          {audio.isPlaying && audio.currentId === msg.id ? <><Pause className="w-3 h-3" /> Stop</> : <><Play className="w-3 h-3" /> Play</>}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

@@ -40,6 +40,11 @@ function buildMapUrl(location: string): string {
   return `https://maps.google.com/maps?q=${q}&output=embed&hl=en&z=8`;
 }
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English", de: "German", es: "Spanish", fr: "French",
+  hi: "Hindi", it: "Italian", pl: "Polish", ko: "Korean",
+};
+
 router.post("/chat", async (req, res): Promise<void> => {
   const parsed = SendChatBody.safeParse(req.body);
   if (!parsed.success) {
@@ -47,14 +52,63 @@ router.post("/chat", async (req, res): Promise<void> => {
     return;
   }
 
-  const { message, personality, language = "en" } = parsed.data;
-  const personalityNote = PERSONALITY_PROMPTS[personality] ?? PERSONALITY_PROMPTS["chill-friend"];
-
-  const LANGUAGE_NAMES: Record<string, string> = {
-    en: "English", de: "German", es: "Spanish", fr: "French",
-    hi: "Hindi", it: "Italian", pl: "Polish", ko: "Korean",
-  };
+  const { message, personality, language = "en", inputType = "text", lastPlace } = parsed.data;
+  const isVoiceMode = inputType === "voice";
+  const isMapMode = personality === "map-mode";
   const languageName = LANGUAGE_NAMES[language] ?? "English";
+
+  /* ═══════════════════════════════════════════════════════
+     VOICE MODE — short conversational answer only
+  ═══════════════════════════════════════════════════════ */
+  if (isVoiceMode) {
+    const contextLine = lastPlace
+      ? `The user is currently exploring ${lastPlace}. Answer in that context unless the question is clearly about a different place.`
+      : "Answer as a knowledgeable travel assistant.";
+
+    const langInstruction = language !== "en"
+      ? ` Respond ENTIRELY in ${languageName}. Do not mix languages.`
+      : "";
+
+    const voiceSystemPrompt = `You are a friendly travel assistant. ${contextLine}${langInstruction}
+Answer the user's question in 2-3 short, conversational sentences. Be helpful, specific, and warm. No markdown, no bullet points — just natural spoken sentences.`;
+
+    let answer: string;
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.2",
+        max_completion_tokens: 256,
+        messages: [
+          { role: "system", content: voiceSystemPrompt },
+          { role: "user", content: message },
+        ],
+      });
+      answer = completion.choices[0]?.message?.content?.trim() ?? "Sorry, I couldn't understand that. Please try again.";
+    } catch (err) {
+      req.log.error({ err }, "OpenAI voice completion failed");
+      res.status(500).json({ error: "Failed to generate voice answer" });
+      return;
+    }
+
+    const audioBase64 = await textToSpeechBase64(answer, personality);
+
+    const responsePayload = SendChatResponse.parse({
+      text: answer,
+      audioBase64,
+      voiceFailed: audioBase64 === null,
+      location: null,
+      travelInfo: null,
+      images: [],
+      mapUrl: null,
+      roadmapImage: null,
+    });
+    res.json(responsePayload);
+    return;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     TEXT MODE — full travel plan
+  ═══════════════════════════════════════════════════════ */
+  const personalityNote = PERSONALITY_PROMPTS[personality] ?? PERSONALITY_PROMPTS["chill-friend"];
   const languageInstruction = language !== "en"
     ? `\n\nLANGUAGE REQUIREMENT: You MUST write ALL response text — including voiceSummary and itinerary — ENTIRELY in ${languageName}. Do not mix languages. Only the JSON keys and values for capital, bestTime, avgBudget, currency, language, topPlaces, cuisine must stay in English.`
     : "";
@@ -128,14 +182,10 @@ If the user's query is not about a specific travel destination, set location to 
 
   /* ── Images + Map + TTS + Roadmap — run in parallel ─────────── */
   const mapUrl = location ? buildMapUrl(location) : null;
-  const isMapMode = personality === "map-mode";
 
   const [images, audioBase64, roadmapImage] = await Promise.all([
-    // Skip image generation in map mode — the map is the hero
     !isMapMode && location ? generateLocationImages(location) : Promise.resolve([]),
-    // Skip TTS in map mode for a faster response
     !isMapMode ? textToSpeechBase64(voiceSummary, personality) : Promise.resolve(null),
-    // Always generate a roadmap image for any valid destination
     location ? generateRoadmapImage(location) : Promise.resolve(null),
   ]);
 

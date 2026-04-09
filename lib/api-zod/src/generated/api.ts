@@ -19,6 +19,7 @@ export const HealthCheckResponse = zod.object({
  * @summary Send a travel query and get AI itinerary + voice response
  */
 export const sendChatBodyLanguageDefault = `en`;
+export const sendChatBodyInputTypeDefault = `text`;
 
 export const SendChatBody = zod.object({
   message: zod.string().describe("The user's travel query"),
@@ -37,6 +38,14 @@ export const SendChatBody = zod.object({
     .describe(
       "BCP-47 language code for the response language (e.g. en, de, es, fr, hi, it, pl, ko)",
     ),
+  inputType: zod
+    .enum(["text", "voice"])
+    .default(sendChatBodyInputTypeDefault)
+    .describe("text = full travel plan; voice = short conversational answer"),
+  lastPlace: zod
+    .string()
+    .optional()
+    .describe("Last known destination for voice Q&A context"),
 });
 
 export const SendChatResponse = zod.object({

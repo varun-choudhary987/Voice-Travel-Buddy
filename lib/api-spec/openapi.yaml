@@ -81,6 +81,14 @@ components:
           type: string
           description: BCP-47 language code for the response language (e.g. en, de, es, fr, hi, it, pl, ko)
           default: en
+        inputType:
+          type: string
+          enum: [text, voice]
+          default: text
+          description: "text = full travel plan; voice = short conversational answer"
+        lastPlace:
+          type: string
+          description: Last known destination for voice Q&A context
       required:
         - message
         - personality

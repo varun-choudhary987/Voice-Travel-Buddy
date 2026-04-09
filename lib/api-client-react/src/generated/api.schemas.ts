@@ -23,6 +23,17 @@ export const ChatRequestPersonality = {
   "map-mode": "map-mode",
 } as const;
 
+/**
+ * text = full travel plan; voice = short conversational answer
+ */
+export type ChatRequestInputType =
+  (typeof ChatRequestInputType)[keyof typeof ChatRequestInputType];
+
+export const ChatRequestInputType = {
+  text: "text",
+  voice: "voice",
+} as const;
+
 export interface ChatRequest {
   /** The user's travel query */
   message: string;
@@ -30,6 +41,10 @@ export interface ChatRequest {
   personality: ChatRequestPersonality;
   /** BCP-47 language code for the response language (e.g. en, de, es, fr, hi, it, pl, ko) */
   language?: string;
+  /** text = full travel plan; voice = short conversational answer */
+  inputType?: ChatRequestInputType;
+  /** Last known destination for voice Q&A context */
+  lastPlace?: string;
 }
 
 export interface TravelInfo {
