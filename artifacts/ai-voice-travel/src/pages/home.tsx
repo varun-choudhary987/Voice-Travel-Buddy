@@ -898,22 +898,23 @@ export default function Home() {
                 </div>
 
                 {/* Language picker */}
-                <div className="w-full max-w-sm">
-                  <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-3">{t.chooseLang}</p>
-                  <div className="grid grid-cols-4 gap-2">
+                <div className="w-full max-w-lg">
+                  <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-2">{t.chooseLang}</p>
+                  <div className="flex items-center justify-center gap-1">
                     {LANGUAGES.map(lang => (
                       <button
                         key={lang.code}
                         onClick={() => setLanguage(lang.code)}
+                        title={lang.native}
                         className={cn(
-                          "flex flex-col items-center gap-1 px-2 py-2.5 rounded-xl border text-center transition-all duration-200",
+                          "flex flex-col items-center gap-0.5 px-1.5 py-1.5 rounded-lg border text-center transition-all duration-200",
                           language === lang.code
-                            ? "bg-primary/10 border-primary/40 shadow-sm scale-105"
+                            ? "bg-primary/10 border-primary/40 shadow-sm scale-110"
                             : "bg-card border-border/40 hover:border-border hover:bg-card/70 opacity-60 hover:opacity-100"
                         )}
                       >
-                        <span className="text-2xl leading-none">{lang.flag}</span>
-                        <span className={cn("text-[10px] font-semibold leading-tight", language === lang.code ? "text-primary" : "text-muted-foreground")}>{lang.native}</span>
+                        <span className="text-base leading-none">{lang.flag}</span>
+                        <span className={cn("text-[9px] font-semibold leading-tight", language === lang.code ? "text-primary" : "text-muted-foreground")}>{lang.native}</span>
                       </button>
                     ))}
                   </div>
