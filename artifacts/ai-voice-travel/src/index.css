@@ -399,6 +399,24 @@
   color: rgba(255,255,255,0.55);
 }
 
+/* Google Sign-In button */
+.google-btn {
+  background: rgba(255,255,255,0.97);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #3c4043;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.1);
+}
+.google-btn:hover {
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.22), 0 2px 6px rgba(0,0,0,0.12);
+}
+
+/* Google picker modal */
+.google-modal {
+  position: relative;
+  font-family: "Google Sans", Roboto, Arial, sans-serif;
+}
+
 /* Tab switcher */
 .login-tab-wrap {
   background: rgba(255,255,255,0.06);
