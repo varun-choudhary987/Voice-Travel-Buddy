@@ -1,34 +1,39 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Mail, Lock, Plane, MapPin, Map, Globe, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Mail, Lock, User, Plane, MapPin, Map, Globe, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Login() {
   const [, navigate] = useLocation();
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [nameFocused, setNameFocused] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passFocused, setPassFocused] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
     setLoading(true);
     setTimeout(() => {
       localStorage.setItem("wv_authed", "1");
+      localStorage.setItem("wv_email", email.trim());
+      if (name.trim()) localStorage.setItem("wv_name", name.trim());
       navigate("/");
     }, 1200);
   };
+
+  const isSignup = mode === "signup";
 
   return (
     <div className="login-page relative flex items-center justify-center min-h-screen w-full overflow-hidden">
 
       {/* ── Animated gradient background ── */}
       <div className="absolute inset-0 login-bg" />
-
-      {/* ── Blurred scenic layer ── */}
       <div className="absolute inset-0 login-overlay" />
 
       {/* ── Mountain silhouette ── */}
@@ -48,31 +53,65 @@ export default function Login() {
         <div className="login-float login-float-6"><MapPin className="w-7 h-7 text-white/10" /></div>
       </div>
 
-      {/* ── Glassmorphism card ── */}
+      {/* ── Card ── */}
       <div className="relative z-10 w-full max-w-md mx-4 login-card-in">
         <div className="login-card rounded-3xl p-8 md:p-10 shadow-2xl">
 
-          {/* Logo + App name */}
-          <div className="flex flex-col items-center mb-8">
-            <div className="w-16 h-16 rounded-2xl login-logo-bg flex items-center justify-center shadow-lg mb-4">
-              <Globe className="w-8 h-8 text-white" />
+          {/* Logo */}
+          <div className="flex flex-col items-center mb-6">
+            <div className="w-14 h-14 rounded-2xl login-logo-bg flex items-center justify-center shadow-lg mb-3">
+              <Globe className="w-7 h-7 text-white" />
             </div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50 mb-1">AI Voice Travel Companion</p>
-            <h1 className="font-serif text-2xl md:text-3xl font-bold text-white text-center leading-tight">
-              Explore the World<br />with Your Voice 🌍
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50 mb-1">AI Voice Travel Companion</p>
+            <h1 className="font-serif text-2xl font-bold text-white text-center leading-tight">
+              Explore the World with Your Voice 🌍
             </h1>
-            <p className="text-sm text-white/60 mt-2 text-center">Your AI-powered travel companion</p>
+            <p className="text-xs text-white/55 mt-1.5 text-center">Your AI-powered travel companion</p>
           </div>
 
-          {/* Tagline strip */}
-          <div className="login-tagline rounded-xl px-4 py-2.5 mb-7 text-center">
-            <p className="text-xs text-white/70 leading-relaxed">
+          {/* ── Login / Sign Up tabs ── */}
+          <div className="login-tab-wrap rounded-2xl p-1 flex mb-6">
+            <button
+              type="button"
+              onClick={() => setMode("login")}
+              className={cn("flex-1 py-2.5 rounded-xl text-sm font-bold transition-all duration-300", !isSignup ? "login-tab-active" : "text-white/40 hover:text-white/70")}
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("signup")}
+              className={cn("flex-1 py-2.5 rounded-xl text-sm font-bold transition-all duration-300", isSignup ? "login-tab-active" : "text-white/40 hover:text-white/70")}
+            >
+              Sign Up
+            </button>
+          </div>
+
+          {/* Tagline */}
+          <div className="login-tagline rounded-xl px-4 py-2 mb-5 text-center">
+            <p className="text-xs text-white/65">
               ✈️ Plan, explore, and experience the world using just your voice
             </p>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3">
+
+            {/* Name (sign-up only) */}
+            {isSignup && (
+              <div className={cn("login-input-wrap rounded-2xl flex items-center gap-3 px-4 py-3.5 transition-all duration-300", nameFocused ? "login-input-focused" : "")}>
+                <User className={cn("w-4 h-4 shrink-0 transition-colors duration-200", nameFocused ? "text-emerald-300" : "text-white/40")} />
+                <input
+                  type="text"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  onFocus={() => setNameFocused(true)}
+                  onBlur={() => setNameFocused(false)}
+                  placeholder="Your full name"
+                  className="flex-1 bg-transparent text-white placeholder-white/30 text-sm outline-none font-medium"
+                />
+              </div>
+            )}
 
             {/* Email */}
             <div className={cn("login-input-wrap rounded-2xl flex items-center gap-3 px-4 py-3.5 transition-all duration-300", emailFocused ? "login-input-focused" : "")}>
@@ -98,7 +137,7 @@ export default function Login() {
                 onChange={e => setPassword(e.target.value)}
                 onFocus={() => setPassFocused(true)}
                 onBlur={() => setPassFocused(false)}
-                placeholder="Password (optional)"
+                placeholder={isSignup ? "Create a password" : "Password"}
                 className="flex-1 bg-transparent text-white placeholder-white/30 text-sm outline-none font-medium"
               />
               <button type="button" onClick={() => setShowPass(p => !p)} className="text-white/30 hover:text-white/70 transition-colors">
@@ -106,37 +145,40 @@ export default function Login() {
               </button>
             </div>
 
-            {/* Login button */}
+            {/* Submit */}
             <button
               type="submit"
               disabled={loading || !email.trim()}
               className={cn(
-                "w-full login-btn rounded-2xl py-4 flex items-center justify-center gap-2.5 font-bold text-sm tracking-wide transition-all duration-300 mt-2",
+                "w-full login-btn rounded-2xl py-4 flex items-center justify-center gap-2.5 font-bold text-sm tracking-wide transition-all duration-300 mt-1",
                 loading ? "opacity-80 cursor-not-allowed" : "hover:scale-[1.02] active:scale-[0.98]"
               )}
             >
               {loading ? (
-                <>
-                  <span className="login-spinner" />
-                  <span>Launching your journey...</span>
-                </>
+                <><span className="login-spinner" /><span>Launching your journey...</span></>
+              ) : isSignup ? (
+                <><User className="w-4 h-4" /><span>Create Account</span><ArrowRight className="w-4 h-4" /></>
               ) : (
-                <>
-                  <Plane className="w-4 h-4" />
-                  <span>Start Your Journey</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
+                <><Plane className="w-4 h-4" /><span>Start Your Journey</span><ArrowRight className="w-4 h-4" /></>
               )}
             </button>
           </form>
 
-          {/* Footer */}
-          <p className="text-center text-xs text-white/35 mt-6 leading-relaxed">
-            Continue your travel experience · No account needed
+          {/* Switch mode link */}
+          <p className="text-center text-xs text-white/35 mt-5">
+            {isSignup ? (
+              <>Already have an account?{" "}
+                <button onClick={() => setMode("login")} className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Log in</button>
+              </>
+            ) : (
+              <>New here?{" "}
+                <button onClick={() => setMode("signup")} className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Create a free account</button>
+              </>
+            )}
           </p>
 
-          {/* Travel feature pills */}
-          <div className="flex items-center justify-center gap-2 mt-5 flex-wrap">
+          {/* Feature pills */}
+          <div className="flex items-center justify-center gap-2 mt-4 flex-wrap">
             {["🗺 Maps", "🎙 Voice", "✈️ Plans", "🏛 Culture"].map(tag => (
               <span key={tag} className="login-pill text-[10px] font-semibold px-2.5 py-1 rounded-full">{tag}</span>
             ))}

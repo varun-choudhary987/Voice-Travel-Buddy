@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useLocation } from "wouter";
 import { useSendChat, ChatRequestPersonality, TravelInfo } from "@workspace/api-client-react";
 import {
   Mic, MicOff, Send, Globe, MapPin, Landmark, Wallet, Coffee,
   VolumeX, Sparkles, Plane, Clock, Play, Pause,
   Sun, IndianRupee, Languages, Building2, ChevronDown, ChevronUp,
-  Volume2, Map, Camera, Utensils, Star,
+  Volume2, Map, Camera, Utensils, Star, LogOut, UserCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -751,11 +752,24 @@ export default function Home() {
   const [isListening, setIsListening] = useState(false);
   const [loadingStage, setLoadingStage] = useState(0);
   const [lastPlace, setLastPlace] = useState<string | null>(null);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const loadingTimerRef = useRef<any>(null);
   const lastLocationRef = useRef<string | null>(null);
   const { toast } = useToast();
+  const [, navigate] = useLocation();
+
+  const userEmail = localStorage.getItem("wv_email") || "";
+  const userName = localStorage.getItem("wv_name") || "";
+  const userInitial = (userName || userEmail).charAt(0).toUpperCase() || "U";
+
+  const handleSignOut = () => {
+    localStorage.removeItem("wv_authed");
+    localStorage.removeItem("wv_email");
+    localStorage.removeItem("wv_name");
+    navigate("/login");
+  };
   const sendChat = useSendChat();
   const audio = useAudioPlayer();
 
@@ -886,21 +900,64 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Global audio pill */}
-        {audio.isPlaying && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border/50 shadow-sm">
-            <span className="flex items-end gap-0.5 h-4 text-primary">
-              <span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/>
-              <span className="wave-bar"/><span className="wave-bar"/>
-            </span>
-            {audio.duration > 0 && (
-              <span className="text-[10px] font-mono text-muted-foreground">{fmtTime(audio.duration - audio.progress)}</span>
-            )}
-            <button onClick={audio.stop} className="w-5 h-5 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors">
-              <VolumeX className="w-3 h-3" />
+        <div className="flex items-center gap-3">
+          {/* Global audio pill */}
+          {audio.isPlaying && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border/50 shadow-sm">
+              <span className="flex items-end gap-0.5 h-4 text-primary">
+                <span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/>
+                <span className="wave-bar"/><span className="wave-bar"/>
+              </span>
+              {audio.duration > 0 && (
+                <span className="text-[10px] font-mono text-muted-foreground">{fmtTime(audio.duration - audio.progress)}</span>
+              )}
+              <button onClick={audio.stop} className="w-5 h-5 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors">
+                <VolumeX className="w-3 h-3" />
+              </button>
+            </div>
+          )}
+
+          {/* User avatar + dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setShowUserMenu(v => !v)}
+              className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-border/60 bg-card hover:bg-card/80 hover:border-primary/30 transition-all duration-200 shadow-sm"
+            >
+              <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shrink-0">
+                {userInitial}
+              </div>
+              <span className="text-xs font-semibold text-foreground hidden sm:block max-w-[100px] truncate">
+                {userName || userEmail || "Traveler"}
+              </span>
             </button>
+
+            {showUserMenu && (
+              <>
+                <div className="fixed inset-0 z-30" onClick={() => setShowUserMenu(false)} />
+                <div className="absolute right-0 top-full mt-2 z-40 w-52 bg-card border border-border/60 rounded-2xl shadow-xl overflow-hidden">
+                  <div className="px-4 py-3 border-b border-border/40">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-sm font-bold shrink-0">
+                        {userInitial}
+                      </div>
+                      <div className="min-w-0">
+                        {userName && <p className="text-xs font-semibold text-foreground truncate">{userName}</p>}
+                        <p className="text-[10px] text-muted-foreground truncate">{userEmail || "explorer@travel.ai"}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleSignOut}
+                    className="w-full flex items-center gap-2.5 px-4 py-3 text-sm text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors font-medium"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Sign Out
+                  </button>
+                </div>
+              </>
+            )}
           </div>
-        )}
+        </div>
       </header>
 
       <main className="flex-1 flex overflow-hidden">
