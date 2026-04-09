@@ -874,11 +874,11 @@ export default function Home() {
           </div>
 
           {/* ── Message list ─────────────────────────────── */}
-          <div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 space-y-4">
+          <div className={cn("flex-1 px-4 md:px-6 py-5 space-y-4", isEmpty ? "overflow-hidden" : "overflow-y-auto")}>
 
             {/* Empty state */}
             {isEmpty && (
-              <div className="flex flex-col items-center justify-center h-full gap-7 text-center pb-10">
+              <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
                 <div className="relative">
                   <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-xl shadow-primary/20">
                     <Sparkles className="w-9 h-9 text-white" />
