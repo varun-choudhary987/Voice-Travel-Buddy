@@ -75,7 +75,7 @@ components:
           description: The user's travel query
         personality:
           type: string
-          enum: [chill-friend, history-guide, budget-planner, local-expert, map-mode]
+          enum: [chill-friend, history-guide, budget-planner, local-expert]
           description: Travel guide personality mode
         language:
           type: string

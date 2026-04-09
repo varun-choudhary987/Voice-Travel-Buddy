@@ -32,7 +32,6 @@ Be specific with real price ranges. No fluff — just numbers and money-saving t
 - The best time of day for each spot to avoid crowds
 Sound real, personal, and specific — not like a travel brochure.`,
 
-  "map-mode": `You are a geographic guide. Focus on the physical layout and key areas of the destination. Describe the main districts, neighbourhoods, and geographic regions briefly. Keep your response SHORT — just 2-3 sentences describing the place's layout, then the itinerary should list the key areas/neighbourhoods with one-line descriptions of each zone.`,
 };
 
 function buildMapUrl(location: string): string {
@@ -54,7 +53,6 @@ router.post("/chat", async (req, res): Promise<void> => {
 
   const { message, personality, language = "en", inputType = "text", lastPlace } = parsed.data;
   const isVoiceMode = inputType === "voice";
-  const isMapMode = personality === "map-mode";
   const languageName = LANGUAGE_NAMES[language] ?? "English";
 
   /* ═══════════════════════════════════════════════════════
@@ -184,8 +182,8 @@ If the user's query is not about a specific travel destination, set location to 
   const mapUrl = location ? buildMapUrl(location) : null;
 
   const [images, audioBase64, roadmapImage] = await Promise.all([
-    !isMapMode && location ? generateLocationImages(location) : Promise.resolve([]),
-    !isMapMode ? textToSpeechBase64(voiceSummary, personality) : Promise.resolve(null),
+    location ? generateLocationImages(location) : Promise.resolve([]),
+    textToSpeechBase64(voiceSummary, personality),
     location ? generateRoadmapImage(location) : Promise.resolve(null),
   ]);
 

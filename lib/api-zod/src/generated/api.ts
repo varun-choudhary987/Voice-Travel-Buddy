@@ -29,7 +29,6 @@ export const SendChatBody = zod.object({
       "history-guide",
       "budget-planner",
       "local-expert",
-      "map-mode",
     ])
     .describe("Travel guide personality mode"),
   language: zod

@@ -20,7 +20,6 @@ export const ChatRequestPersonality = {
   "history-guide": "history-guide",
   "budget-planner": "budget-planner",
   "local-expert": "local-expert",
-  "map-mode": "map-mode",
 } as const;
 
 /**
