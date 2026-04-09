@@ -9,13 +9,15 @@ const IMAGE_PROMPTS = (location: string) => [
 
 const ROADMAP_PROMPT = (location: string) =>
   `Create a bright colourful illustrated travel roadmap infographic for ${location}. ` +
-  `Show a stylised bird's-eye illustrated map. ` +
-  `Mark must-visit tourist spots and safe recommended areas with large green checkmark pins and green labels. ` +
-  `Mark unsafe areas, tourist traps, and places to avoid with red X markers and red warning labels. ` +
-  `Draw a dotted travel route connecting the top 5 recommended spots. ` +
-  `Add small icons for food spots, cultural sites, nature areas. ` +
-  `Include a legend: green pin = GO HERE, red X = AVOID. ` +
-  `Style: modern travel poster infographic, flat design illustration, white background, professional, clean.`;
+  `The entire image must have a wide white border/padding — NO labels, icons, or text within 80px of any edge. ` +
+  `Show a stylised bird's-eye illustrated map centered in the canvas with generous inner margins. ` +
+  `Mark must-visit tourist spots with large green checkmark pins; place their bold readable name labels INSIDE the map, well away from edges. ` +
+  `Mark unsafe areas and tourist traps with red X markers; place their bold warning labels clearly inside the map. ` +
+  `Draw a dotted travel route connecting the top 5 recommended spots in the center of the map. ` +
+  `Add clear icons for: food (fork/spoon), cultural sites (columns), nature (tree). ` +
+  `Place a compact legend box in the bottom-center with a clear boundary: green pin = GO HERE, red X = AVOID. ` +
+  `Use large bold readable fonts for all labels. No text should be cropped or near the edge. ` +
+  `Style: modern travel poster infographic, flat design illustration, clean white background, professional. No watermarks.`;
 
 async function generateOne(prompt: string): Promise<string | null> {
   try {

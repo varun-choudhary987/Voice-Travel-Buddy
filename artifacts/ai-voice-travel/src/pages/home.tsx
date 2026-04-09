@@ -638,7 +638,7 @@ function RichResponseCard({ msg, audio, msgP, t }: {
                     <img
                       src={msg.roadmapImage}
                       alt={`Travel roadmap for ${msg.location}`}
-                      className="w-full object-cover"
+                      className="w-full object-contain bg-white"
                       onError={e => { (e.target as HTMLImageElement).parentElement!.style.display = "none"; }}
                     />
                   </div>
