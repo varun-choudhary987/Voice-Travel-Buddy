@@ -5,7 +5,7 @@ import {
   Mic, MicOff, Send, Globe, MapPin, Landmark, Wallet, Coffee,
   VolumeX, Sparkles, Plane, Clock, Play, Pause,
   Sun, IndianRupee, Languages, Building2, ChevronDown, ChevronUp,
-  Volume2, Map, Camera, Utensils, Star, LogOut, UserCircle,
+  Volume2, Map, Camera, Utensils, Star, LogOut, PenSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -264,6 +264,15 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     ],
   },
 };
+
+/* ── Follow-up quick-answer chips ──────────────────────────────────── */
+const FOLLOW_UP_CHIPS = [
+  { icon: "🌤", label: "Best time to visit?" },
+  { icon: "💰", label: "Budget?" },
+  { icon: "💎", label: "Hidden gems?" },
+  { icon: "🚗", label: "How to reach?" },
+  { icon: "🍜", label: "Local food?" },
+];
 
 const AUTO_QUERIES: Record<ChatRequestPersonality, (loc: string) => string> = {
   "chill-friend":   (loc) => `Give me a fun and relaxed travel guide for ${loc}`,
@@ -549,11 +558,12 @@ function ItineraryAccordion({ text, t }: { text: string; t: UIStrings }) {
 /* ═══════════════════════════════════════════════════════════════
    Rich AI response card
 ═══════════════════════════════════════════════════════════════ */
-function RichResponseCard({ msg, audio, msgP, t }: {
+function RichResponseCard({ msg, audio, msgP, t, onFollowUp }: {
   msg: Message;
   audio: ReturnType<typeof useAudioPlayer>;
   msgP: typeof PERSONALITIES[0] | undefined;
   t: UIStrings;
+  onFollowUp: (q: string) => void;
 }) {
   const isThisPlaying = audio.playingId === msg.id;
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -706,6 +716,18 @@ function RichResponseCard({ msg, audio, msgP, t }: {
 
                 {/* Full itinerary */}
                 <ItineraryAccordion text={msg.text} t={t} />
+
+                {/* Follow-up chips */}
+                <div className="pt-1">
+                  <p className="text-[10px] text-muted-foreground/50 font-semibold uppercase tracking-wider mb-2">Ask a follow-up</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {FOLLOW_UP_CHIPS.map(chip => (
+                      <button key={chip.label} className="followup-chip" onClick={() => onFollowUp(`${chip.label}${msg.location ? ` about ${msg.location}` : ""}`)}>
+                        <span>{chip.icon}</span>{chip.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </>
           )}
@@ -726,6 +748,18 @@ function RichResponseCard({ msg, audio, msgP, t }: {
                 >
                   {isThisPlaying ? <><Pause className="w-3 h-3" /> Stop</> : <><Play className="w-3 h-3" /><Volume2 className="w-3 h-3" /> Play</>}
                 </button>
+              )}
+              {/* Follow-up chips for plain responses */}
+              {msg.location && (
+                <div className="mt-3 pt-3 border-t border-border/30">
+                  <div className="flex flex-wrap gap-1.5">
+                    {FOLLOW_UP_CHIPS.map(chip => (
+                      <button key={chip.label} className="followup-chip" onClick={() => onFollowUp(`${chip.label} about ${msg.location}`)}>
+                        <span>{chip.icon}</span>{chip.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           )}
@@ -901,6 +935,17 @@ export default function Home() {
         </div>
 
         <div className="flex items-center gap-3">
+          {/* New Chat button */}
+          {messages.length > 0 && (
+            <button
+              onClick={() => { setMessages([]); setLastPlace(null); lastLocationRef.current = null; audio.stop(); }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/60 bg-card hover:bg-primary/5 hover:border-primary/30 text-xs font-semibold text-muted-foreground hover:text-primary transition-all duration-200 shadow-sm"
+            >
+              <PenSquare className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">New Chat</span>
+            </button>
+          )}
+
           {/* Global audio pill */}
           {audio.isPlaying && (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card border border-border/50 shadow-sm">
@@ -1079,22 +1124,30 @@ export default function Home() {
                 return (
                   <div key={msg.id} className="flex gap-2.5 msg-in">
                     <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 border border-border/40 mt-5", p.iconBg)}>{p.emoji}</div>
-                    <div className="flex flex-col gap-1 items-start max-w-[82%]">
+                    <div className="flex flex-col gap-1.5 items-start max-w-[82%]">
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider px-1">{p.label}</span>
                         <span className="text-[10px] text-primary/60 font-semibold flex items-center gap-1"><Mic className="w-3 h-3" /> Voice Q&A</span>
                       </div>
                       <div className="bg-card border border-border/50 rounded-2xl rounded-tl-sm shadow-sm px-4 py-3 text-sm leading-relaxed text-foreground">{msg.text}</div>
                       {msg.audioBase64 && !msg.voiceFailed && (
-                        <button onClick={() => audio.isPlaying && audio.currentId === msg.id ? audio.stop() : audio.play(msg.audioBase64!, msg.id)} className="flex items-center gap-1.5 text-[10px] text-primary/70 hover:text-primary font-semibold px-1 mt-0.5 transition-colors">
-                          {audio.isPlaying && audio.currentId === msg.id ? <><Pause className="w-3 h-3" /> Stop</> : <><Play className="w-3 h-3" /> Play</>}
+                        <button onClick={() => audio.isPlaying && audio.playingId === msg.id ? audio.stop() : audio.play(msg.audioBase64!, msg.id)} className="flex items-center gap-1.5 text-[10px] text-primary/70 hover:text-primary font-semibold px-1 transition-colors">
+                          {audio.playingId === msg.id ? <><Pause className="w-3 h-3" /> Stop</> : <><Play className="w-3 h-3" /> Play</>}
                         </button>
                       )}
+                      {/* Follow-up chips after voice answer */}
+                      <div className="flex flex-wrap gap-1.5 mt-1">
+                        {FOLLOW_UP_CHIPS.map(chip => (
+                          <button key={chip.label} className="followup-chip" onClick={() => submitVoice(`${chip.label}${lastPlace ? ` about ${lastPlace}` : ""}`)}>
+                            <span>{chip.icon}</span>{chip.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 );
               }
-              return <RichResponseCard key={msg.id} msg={msg} audio={audio} msgP={msgP} t={t} />;
+              return <RichResponseCard key={msg.id} msg={msg} audio={audio} msgP={msgP} t={t} onFollowUp={q => submitVoice(q)} />;
             })}
 
             {/* Loading */}
@@ -1131,29 +1184,36 @@ export default function Home() {
           </div>
 
           {/* ── Input ────────────────────────────────────────── */}
-          <div className="shrink-0 px-4 md:px-6 pb-4 pt-3 border-t border-border/40 bg-background/70 backdrop-blur-xl">
-            <div className="max-w-3xl mx-auto space-y-2">
+          <div className="shrink-0 px-4 md:px-6 pb-5 pt-3 border-t border-border/40 bg-background/80 backdrop-blur-xl">
+            <div className="max-w-3xl mx-auto space-y-3">
               {isListening && (
-                <div className="flex items-center justify-center gap-2 py-1 text-primary text-sm font-medium">
-                  <span className="flex items-end gap-0.5 h-4"><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/></span>
+                <div className="flex items-center justify-center gap-2 py-1 text-primary text-sm font-semibold">
+                  <span className="flex items-end gap-0.5 h-5"><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/></span>
                   <span>{t.listening}</span>
                 </div>
               )}
-              <div className="flex items-center gap-3">
-                {/* Mic */}
-                <div className="relative shrink-0">
+              <div className="flex items-end gap-3">
+                {/* Large Mic */}
+                <div className="relative shrink-0 flex flex-col items-center">
                   {isListening && (<><span className="mic-ring"/><span className="mic-ring mic-ring-2"/><span className="mic-ring mic-ring-3"/></>)}
                   <button
                     onClick={toggleListen}
                     disabled={sendChat.isPending}
-                    style={{ width: 52, height: 52 }}
-                    className={cn("relative rounded-full flex items-center justify-center transition-all duration-300 shadow-lg z-10", isListening ? "bg-primary text-white scale-110 shadow-primary/40" : sendChat.isPending ? "bg-muted text-muted-foreground cursor-not-allowed scale-95" : "bg-primary text-white hover:scale-105 hover:shadow-primary/30")}
+                    className={cn("mic-btn-large z-10", isListening && "listening")}
                   >
-                    {sendChat.isPending ? <Clock className="w-5 h-5" style={{ animation: "spin 2s linear infinite" }} /> : isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                    {sendChat.isPending
+                      ? <Clock className="w-6 h-6" style={{ animation: "spin 2s linear infinite" }} />
+                      : isListening
+                      ? <MicOff className="w-6 h-6" />
+                      : <Mic className="w-7 h-7" />
+                    }
                   </button>
+                  <span className="text-[9px] font-semibold text-muted-foreground/50 mt-1.5 uppercase tracking-wider">
+                    {isListening ? "Stop" : "Voice"}
+                  </span>
                 </div>
                 {/* Text input */}
-                <form onSubmit={e => { e.preventDefault(); submitText(inputValue); }} className="flex-1 flex items-center gap-2 bg-card border border-border/60 rounded-2xl pl-4 pr-2 py-2.5 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/30 transition-all">
+                <form onSubmit={e => { e.preventDefault(); submitText(inputValue); }} className="flex-1 flex items-center gap-2 bg-card border border-border/60 rounded-2xl pl-4 pr-2 py-3 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/30 transition-all">
                   <span className="text-base leading-none shrink-0 select-none">{LANGUAGES.find(l => l.code === language)?.flag}</span>
                   <input
                     type="text"
@@ -1168,8 +1228,8 @@ export default function Home() {
                   </Button>
                 </form>
               </div>
-              <p className="text-[10px] text-muted-foreground/40 text-center">
-                {isListening ? t.tapMicCancel : t.inputHint}
+              <p className="text-[10px] text-muted-foreground/35 text-center">
+                {isListening ? t.tapMicCancel : "🎙 Hold mic to speak  ·  Type for a full trip plan  ·  Click chips for quick answers"}
               </p>
             </div>
           </div>

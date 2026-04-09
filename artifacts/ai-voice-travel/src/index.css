@@ -57,53 +57,53 @@
   --elevate-1: rgba(0,0,0,.03);
   --elevate-2: rgba(0,0,0,.08);
 
-  --background: 220 30% 97%;
-  --foreground: 222 47% 11%;
-  --border: 214 32% 89%;
-  --input: 214 32% 89%;
-  --ring: 22 90% 55%;
+  --background: 150 20% 97%;
+  --foreground: 160 40% 8%;
+  --border: 150 20% 88%;
+  --input: 150 20% 88%;
+  --ring: 158 64% 35%;
 
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --card-border: 214 32% 91%;
+  --card-foreground: 160 40% 8%;
+  --card-border: 150 20% 90%;
 
-  --sidebar: 220 30% 96%;
-  --sidebar-foreground: 222 47% 11%;
-  --sidebar-border: 214 32% 89%;
-  --sidebar-primary: 22 90% 55%;
+  --sidebar: 150 20% 96%;
+  --sidebar-foreground: 160 40% 8%;
+  --sidebar-border: 150 20% 88%;
+  --sidebar-primary: 158 64% 35%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 30% 92%;
-  --sidebar-accent-foreground: 222 47% 11%;
-  --sidebar-ring: 22 90% 55%;
+  --sidebar-accent: 150 20% 92%;
+  --sidebar-accent-foreground: 160 40% 8%;
+  --sidebar-ring: 158 64% 35%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --popover-border: 214 32% 91%;
+  --popover-foreground: 160 40% 8%;
+  --popover-border: 150 20% 90%;
 
-  --primary: 22 90% 55%;
+  --primary: 158 64% 35%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 200 40% 92%;
-  --secondary-foreground: 222 47% 11%;
+  --secondary: 200 50% 92%;
+  --secondary-foreground: 160 40% 8%;
 
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
+  --muted: 150 25% 95%;
+  --muted-foreground: 155 12% 46%;
 
-  --accent: 210 40% 96%;
-  --accent-foreground: 222 47% 11%;
+  --accent: 150 25% 94%;
+  --accent-foreground: 160 40% 8%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 
   --radius: 1rem;
 
-  --primary-border: hsl(22 90% 47%);
-  --secondary-border: hsl(200 40% 84%);
-  --muted-border: hsl(210 40% 88%);
-  --accent-border: hsl(210 40% 88%);
+  --primary-border: hsl(158 64% 28%);
+  --secondary-border: hsl(200 50% 84%);
+  --muted-border: hsl(150 25% 86%);
+  --accent-border: hsl(150 25% 86%);
   --destructive-border: hsl(0 84% 52%);
-  --sidebar-primary-border: hsl(22 90% 47%);
-  --sidebar-accent-border: hsl(220 30% 84%);
+  --sidebar-primary-border: hsl(158 64% 28%);
+  --sidebar-accent-border: hsl(150 20% 84%);
 }
 
 /* DARK MODE */
@@ -118,26 +118,26 @@
   --foreground: 210 40% 96%;
   --border: 217 32% 16%;
   --input: 217 32% 16%;
-  --ring: 22 90% 55%;
+  --ring: 152 68% 45%;
 
-  --card: 222 47% 10%;
-  --card-foreground: 210 40% 96%;
-  --card-border: 217 32% 17%;
+  --card: 160 30% 8%;
+  --card-foreground: 150 25% 95%;
+  --card-border: 155 25% 14%;
 
-  --sidebar: 222 47% 8%;
-  --sidebar-foreground: 210 40% 96%;
-  --sidebar-border: 217 32% 15%;
-  --sidebar-primary: 22 90% 55%;
+  --sidebar: 160 30% 7%;
+  --sidebar-foreground: 150 25% 95%;
+  --sidebar-border: 155 25% 13%;
+  --sidebar-primary: 152 68% 45%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 217 32% 14%;
-  --sidebar-accent-foreground: 210 40% 96%;
-  --sidebar-ring: 22 90% 55%;
+  --sidebar-accent: 155 25% 12%;
+  --sidebar-accent-foreground: 150 25% 95%;
+  --sidebar-ring: 152 68% 45%;
 
-  --popover: 222 47% 10%;
-  --popover-foreground: 210 40% 96%;
-  --popover-border: 217 32% 17%;
+  --popover: 160 30% 8%;
+  --popover-foreground: 150 25% 95%;
+  --popover-border: 155 25% 14%;
 
-  --primary: 22 90% 55%;
+  --primary: 152 68% 45%;
   --primary-foreground: 0 0% 100%;
 
   --secondary: 217 32% 17%;
@@ -152,13 +152,13 @@
   --destructive: 0 62% 35%;
   --destructive-foreground: 210 40% 98%;
 
-  --primary-border: hsl(22 90% 47%);
-  --secondary-border: hsl(217 32% 23%);
-  --muted-border: hsl(217 32% 21%);
-  --accent-border: hsl(217 32% 23%);
+  --primary-border: hsl(152 68% 37%);
+  --secondary-border: hsl(155 25% 20%);
+  --muted-border: hsl(155 25% 18%);
+  --accent-border: hsl(155 25% 20%);
   --destructive-border: hsl(0 62% 43%);
-  --sidebar-primary-border: hsl(22 90% 47%);
-  --sidebar-accent-border: hsl(217 32% 20%);
+  --sidebar-primary-border: hsl(152 68% 37%);
+  --sidebar-accent-border: hsl(155 25% 17%);
 }
 
 @layer base {
@@ -173,14 +173,16 @@
 /* ── Animated gradient background ─────────────────────────────────── */
 .travel-bg {
   background:
-    radial-gradient(ellipse 80% 50% at 20% 0%, hsl(22 90% 55% / 0.08) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 80% 100%, hsl(200 80% 50% / 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 50% at 10% 0%, hsl(152 70% 45% / 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 90% 100%, hsl(200 80% 55% / 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, hsl(158 60% 50% / 0.04) 0%, transparent 70%),
     hsl(var(--background));
 }
 .dark .travel-bg {
   background:
-    radial-gradient(ellipse 80% 50% at 20% 0%, hsl(22 90% 55% / 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 80% 100%, hsl(200 80% 50% / 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 50% at 10% 0%, hsl(152 70% 40% / 0.15) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 90% 100%, hsl(200 80% 50% / 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, hsl(158 60% 45% / 0.06) 0%, transparent 70%),
     hsl(var(--background));
 }
 
@@ -238,6 +240,58 @@
 /* ── Scrollbar hide ─────────────────────────────────────────────────── */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Follow-up chips ────────────────────────────────────────────────── */
+.followup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--primary) / 0.25);
+  background: hsl(var(--primary) / 0.07);
+  color: hsl(var(--primary));
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.followup-chip:hover {
+  background: hsl(var(--primary) / 0.15);
+  border-color: hsl(var(--primary) / 0.45);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px hsl(var(--primary) / 0.18);
+}
+
+/* ── Large mic button ───────────────────────────────────────────────── */
+.mic-btn-large {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(200 70% 45%) 100%);
+  color: #fff;
+  box-shadow: 0 8px 24px hsl(var(--primary) / 0.40);
+  transition: all 0.2s ease;
+  position: relative;
+}
+.mic-btn-large:hover:not(:disabled) {
+  transform: scale(1.07);
+  box-shadow: 0 12px 32px hsl(var(--primary) / 0.55);
+}
+.mic-btn-large.listening {
+  background: linear-gradient(135deg, #e11d48 0%, #f97316 100%);
+  box-shadow: 0 8px 24px rgba(225,29,72,0.40);
+  transform: scale(1.08);
+}
+.mic-btn-large:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
 
 /* ── Smooth message entrance ────────────────────────────────────────── */
 @keyframes msg-in {
