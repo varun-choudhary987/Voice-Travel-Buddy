@@ -79,12 +79,138 @@ const LANG_PLACEHOLDER: Record<LangCode, string> = {
   ko: '예: "스위스 여행 계획"',
 };
 
-const LOADING_STAGES = [
-  { icon: "✈️", text: "Planning your route…" },
-  { icon: "📍", text: "Finding the best spots…" },
-  { icon: "🖼", text: "Curating photos & map…" },
-  { icon: "🎙", text: "Preparing your voice guide…" },
-];
+type UIStrings = {
+  heading: string; subheading: string; chooseLang: string;
+  guideMode: string; sidebarHint: string;
+  listening: string; tapMicCancel: string; inputHint: string;
+  you: string; voicePlay: string; voicePlaying: string;
+  roadmapTitle: string; goHere: string; avoid: string;
+  fullItinerary: string; scrollExplore: string; voiceUnavailable: string;
+  loading: [string, string, string, string];
+};
+
+const UI_STRINGS: Record<LangCode, UIStrings> = {
+  en: {
+    heading: "Where to next?",
+    subheading: "Speak or type a destination. Get travel info, photos, an interactive map, and a voice guide — all at once.",
+    chooseLang: "🌐 Choose your language",
+    guideMode: "Guide Mode",
+    sidebarHint: "Speak a destination to get travel info, photos, map & voice guide.",
+    listening: "Listening… speak your destination",
+    tapMicCancel: "Tap mic again to cancel",
+    inputHint: "🎙 Speak a destination  •  Enter to send  •  Get photos, map & voice guide",
+    you: "You", voicePlay: "Listen to voice guide", voicePlaying: "Playing voice guide…",
+    roadmapTitle: "AI Travel Roadmap", goHere: "Go Here", avoid: "Avoid",
+    fullItinerary: "Full Itinerary", scrollExplore: "Scroll & zoom to explore",
+    voiceUnavailable: "Voice unavailable",
+    loading: ["Planning your route…", "Finding the best spots…", "Curating photos & map…", "Preparing your voice guide…"],
+  },
+  de: {
+    heading: "Wohin als nächstes?",
+    subheading: "Sprich oder tippe ein Reiseziel. Erhalte Infos, Fotos, eine interaktive Karte und einen Sprachführer — alles auf einmal.",
+    chooseLang: "🌐 Sprache wählen",
+    guideMode: "Reiseführer",
+    sidebarHint: "Nenne ein Ziel für Reiseinfos, Fotos, Karte & Sprachführer.",
+    listening: "Höre zu… sprich dein Reiseziel",
+    tapMicCancel: "Mikrofon erneut tippen zum Abbrechen",
+    inputHint: "🎙 Ziel sprechen  •  Enter senden  •  Fotos, Karte & Sprachführer",
+    you: "Du", voicePlay: "Sprachführer anhören", voicePlaying: "Sprachführer läuft…",
+    roadmapTitle: "KI-Reisekarte", goHere: "Hingehen", avoid: "Meiden",
+    fullItinerary: "Vollständiger Reiseplan", scrollExplore: "Scrollen & zoomen zum Erkunden",
+    voiceUnavailable: "Sprache nicht verfügbar",
+    loading: ["Route wird geplant…", "Beste Orte werden gesucht…", "Fotos & Karte werden vorbereitet…", "Sprachführer wird vorbereitet…"],
+  },
+  es: {
+    heading: "¿A dónde ir?",
+    subheading: "Habla o escribe un destino. Obtén información de viaje, fotos, mapa interactivo y guía de voz — todo a la vez.",
+    chooseLang: "🌐 Elige tu idioma",
+    guideMode: "Modo guía",
+    sidebarHint: "Habla un destino para obtener info, fotos, mapa y guía de voz.",
+    listening: "Escuchando… habla tu destino",
+    tapMicCancel: "Toca el micrófono otra vez para cancelar",
+    inputHint: "🎙 Habla un destino  •  Enter para enviar  •  Fotos, mapa y guía de voz",
+    you: "Tú", voicePlay: "Escuchar guía de voz", voicePlaying: "Reproduciendo guía…",
+    roadmapTitle: "Mapa de viaje IA", goHere: "Ir aquí", avoid: "Evitar",
+    fullItinerary: "Itinerario completo", scrollExplore: "Desplaza y haz zoom para explorar",
+    voiceUnavailable: "Voz no disponible",
+    loading: ["Planificando tu ruta…", "Buscando los mejores lugares…", "Preparando fotos y mapa…", "Preparando tu guía de voz…"],
+  },
+  fr: {
+    heading: "Où aller ensuite ?",
+    subheading: "Parlez ou tapez une destination. Obtenez des infos voyage, photos, carte interactive et guide vocal — en une seule fois.",
+    chooseLang: "🌐 Choisissez votre langue",
+    guideMode: "Mode guide",
+    sidebarHint: "Dites une destination pour infos, photos, carte & guide vocal.",
+    listening: "J'écoute… parlez votre destination",
+    tapMicCancel: "Touchez à nouveau le micro pour annuler",
+    inputHint: "🎙 Parlez une destination  •  Entrée pour envoyer  •  Photos, carte & guide",
+    you: "Vous", voicePlay: "Écouter le guide vocal", voicePlaying: "Lecture du guide…",
+    roadmapTitle: "Carte de voyage IA", goHere: "Aller ici", avoid: "Éviter",
+    fullItinerary: "Itinéraire complet", scrollExplore: "Faites défiler et zoomez pour explorer",
+    voiceUnavailable: "Voix indisponible",
+    loading: ["Planification de l'itinéraire…", "Recherche des meilleurs endroits…", "Préparation des photos et carte…", "Préparation du guide vocal…"],
+  },
+  it: {
+    heading: "Dove andare?",
+    subheading: "Parla o digita una destinazione. Ottieni info viaggio, foto, mappa interattiva e guida vocale — tutto in una volta.",
+    chooseLang: "🌐 Scegli la tua lingua",
+    guideMode: "Modalità guida",
+    sidebarHint: "Parla una destinazione per info, foto, mappa e guida vocale.",
+    listening: "In ascolto… parla la tua destinazione",
+    tapMicCancel: "Tocca di nuovo il microfono per annullare",
+    inputHint: "🎙 Parla una destinazione  •  Invio per inviare  •  Foto, mappa e guida",
+    you: "Tu", voicePlay: "Ascolta la guida vocale", voicePlaying: "Riproduzione guida…",
+    roadmapTitle: "Mappa di viaggio IA", goHere: "Vai qui", avoid: "Evita",
+    fullItinerary: "Itinerario completo", scrollExplore: "Scorri e ingrandisci per esplorare",
+    voiceUnavailable: "Voce non disponibile",
+    loading: ["Pianificazione del percorso…", "Ricerca dei migliori posti…", "Preparazione foto e mappa…", "Preparazione guida vocale…"],
+  },
+  pl: {
+    heading: "Dokąd jedziesz?",
+    subheading: "Mów lub wpisz cel podróży. Uzyskaj informacje, zdjęcia, mapę interaktywną i przewodnik głosowy — wszystko naraz.",
+    chooseLang: "🌐 Wybierz język",
+    guideMode: "Tryb przewodnika",
+    sidebarHint: "Powiedz cel, aby uzyskać info, zdjęcia, mapę i przewodnik głosowy.",
+    listening: "Słucham… mów swój cel",
+    tapMicCancel: "Dotknij mikrofonu ponownie, aby anulować",
+    inputHint: "🎙 Mów cel  •  Enter, aby wysłać  •  Zdjęcia, mapa i przewodnik",
+    you: "Ty", voicePlay: "Słuchaj przewodnika głosowego", voicePlaying: "Odtwarzanie przewodnika…",
+    roadmapTitle: "Mapa podróży AI", goHere: "Idź tu", avoid: "Unikaj",
+    fullItinerary: "Pełny plan podróży", scrollExplore: "Przewiń i powiększ, aby eksplorować",
+    voiceUnavailable: "Głos niedostępny",
+    loading: ["Planowanie trasy…", "Szukanie najlepszych miejsc…", "Przygotowanie zdjęć i mapy…", "Przygotowanie przewodnika głosowego…"],
+  },
+  hi: {
+    heading: "अब कहाँ जाएं?",
+    subheading: "अपनी मंज़िल बोलें या टाइप करें। पाएं यात्रा जानकारी, फोटो, इंटरेक्टिव मैप और वॉयस गाइड — एक साथ।",
+    chooseLang: "🌐 अपनी भाषा चुनें",
+    guideMode: "गाइड मोड",
+    sidebarHint: "यात्रा जानकारी, फोटो, मैप और वॉयस गाइड के लिए मंज़िल बोलें।",
+    listening: "सुन रहा हूँ… अपनी मंज़िल बोलें",
+    tapMicCancel: "रद्द करने के लिए माइक दोबारा दबाएं",
+    inputHint: "🎙 मंज़िल बोलें  •  Enter करें  •  फोटो, मैप और वॉयस गाइड पाएं",
+    you: "आप", voicePlay: "वॉयस गाइड सुनें", voicePlaying: "वॉयस गाइड चल रहा है…",
+    roadmapTitle: "AI ट्रैवल रोडमैप", goHere: "यहाँ जाएं", avoid: "बचें",
+    fullItinerary: "पूरा यात्रा कार्यक्रम", scrollExplore: "देखने के लिए स्क्रॉल करें",
+    voiceUnavailable: "वॉयस उपलब्ध नहीं",
+    loading: ["रूट प्लान हो रहा है…", "बेहतरीन जगहें ढूंढ रहे हैं…", "फोटो और मैप तैयार हो रहे हैं…", "वॉयस गाइड तैयार हो रहा है…"],
+  },
+  ko: {
+    heading: "다음 여행지는?",
+    subheading: "목적지를 말하거나 입력하세요. 여행 정보, 사진, 지도, 음성 가이드를 한번에 받아보세요.",
+    chooseLang: "🌐 언어 선택",
+    guideMode: "가이드 모드",
+    sidebarHint: "목적지를 말하면 여행 정보, 사진, 지도 & 음성 가이드를 제공합니다.",
+    listening: "듣고 있습니다… 목적지를 말씀하세요",
+    tapMicCancel: "취소하려면 마이크를 다시 누르세요",
+    inputHint: "🎙 목적지 말하기  •  Enter로 전송  •  사진, 지도 & 음성 가이드",
+    you: "나", voicePlay: "음성 가이드 듣기", voicePlaying: "음성 가이드 재생 중…",
+    roadmapTitle: "AI 여행 지도", goHere: "여기 가기", avoid: "피하기",
+    fullItinerary: "전체 일정", scrollExplore: "스크롤하고 확대하여 탐색",
+    voiceUnavailable: "음성 사용 불가",
+    loading: ["경로 계획 중…", "최고의 명소 찾는 중…", "사진 & 지도 준비 중…", "음성 가이드 준비 중…"],
+  },
+};
 
 const AUTO_QUERIES: Record<ChatRequestPersonality, (loc: string) => string> = {
   "chill-friend":   (loc) => `Give me a fun and relaxed travel guide for ${loc}`,
@@ -344,7 +470,7 @@ function MapEmbed({ mapUrl, location }: { mapUrl: string; location: string }) {
 /* ═══════════════════════════════════════════════════════════════
    Itinerary accordion
 ═══════════════════════════════════════════════════════════════ */
-function ItineraryAccordion({ text }: { text: string }) {
+function ItineraryAccordion({ text, t }: { text: string; t: UIStrings }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border border-border/50 rounded-xl overflow-hidden">
@@ -354,7 +480,7 @@ function ItineraryAccordion({ text }: { text: string }) {
       >
         <div className="flex items-center gap-2">
           <Plane className="w-4 h-4 text-primary" />
-          <span className="font-semibold text-sm">Full Itinerary</span>
+          <span className="font-semibold text-sm">{t.fullItinerary}</span>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
       </button>
@@ -370,10 +496,11 @@ function ItineraryAccordion({ text }: { text: string }) {
 /* ═══════════════════════════════════════════════════════════════
    Rich AI response card
 ═══════════════════════════════════════════════════════════════ */
-function RichResponseCard({ msg, audio, msgP }: {
+function RichResponseCard({ msg, audio, msgP, t }: {
   msg: Message;
   audio: ReturnType<typeof useAudioPlayer>;
   msgP: typeof PERSONALITIES[0] | undefined;
+  t: UIStrings;
 }) {
   const isThisPlaying = audio.playingId === msg.id;
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -411,7 +538,7 @@ function RichResponseCard({ msg, audio, msgP }: {
                 <div className="flex items-center gap-2 px-4 py-3 border-b border-border/40 bg-rose-50/50 dark:bg-rose-950/20">
                   <Map className="w-4 h-4 text-rose-500" />
                   <span className="font-semibold text-sm">Interactive Map · {msg.location}</span>
-                  <span className="ml-auto text-[10px] text-muted-foreground/60 font-medium">Scroll & zoom to explore</span>
+                  <span className="ml-auto text-[10px] text-muted-foreground/60 font-medium">{t.scrollExplore}</span>
                 </div>
                 <iframe
                   src={msg.mapUrl}
@@ -469,7 +596,7 @@ function RichResponseCard({ msg, audio, msgP }: {
                           <span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/>
                           <span className="wave-bar"/><span className="wave-bar"/>
                         </span>
-                        <span className="flex-1 text-left">Playing voice guide…</span>
+                        <span className="flex-1 text-left">{t.voicePlaying}</span>
                         <Pause className="w-4 h-4 shrink-0" />
                         {audio.duration > 0 && (
                           <span className="font-mono text-xs opacity-60">{fmtTime(audio.duration - audio.progress)}</span>
@@ -478,7 +605,7 @@ function RichResponseCard({ msg, audio, msgP }: {
                     ) : (
                       <>
                         <Volume2 className="w-4 h-4 shrink-0" />
-                        <span className="flex-1 text-left">Listen to voice guide</span>
+                        <span className="flex-1 text-left">{t.voicePlay}</span>
                         <Play className="w-4 h-4 shrink-0 opacity-50" />
                       </>
                     )}
@@ -501,10 +628,10 @@ function RichResponseCard({ msg, audio, msgP }: {
                   <div className="rounded-xl overflow-hidden border border-border/50 shadow-sm">
                     <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-emerald-50 to-rose-50 dark:from-emerald-950/30 dark:to-rose-950/30 border-b border-border/40">
                       <span className="text-base">🗺</span>
-                      <span className="font-semibold text-sm">AI Travel Roadmap</span>
+                      <span className="font-semibold text-sm">{t.roadmapTitle}</span>
                       <div className="ml-auto flex items-center gap-3 text-[10px] font-semibold">
-                        <span className="flex items-center gap-1 text-emerald-600"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> Go Here</span>
-                        <span className="flex items-center gap-1 text-rose-600"><span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" /> Avoid</span>
+                        <span className="flex items-center gap-1 text-emerald-600"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> {t.goHere}</span>
+                        <span className="flex items-center gap-1 text-rose-600"><span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" /> {t.avoid}</span>
                       </div>
                     </div>
                     <img
@@ -525,7 +652,7 @@ function RichResponseCard({ msg, audio, msgP }: {
                 {msg.mapUrl && <MapEmbed mapUrl={msg.mapUrl} location={msg.location!} />}
 
                 {/* Full itinerary */}
-                <ItineraryAccordion text={msg.text} />
+                <ItineraryAccordion text={msg.text} t={t} />
               </div>
             </>
           )}
@@ -553,7 +680,7 @@ function RichResponseCard({ msg, audio, msgP }: {
 
         {msg.voiceFailed && !isMapMode && (
           <span className="text-[10px] text-muted-foreground/40 px-1 flex items-center gap-1">
-            <VolumeX className="w-3 h-3" /> Voice unavailable
+            <VolumeX className="w-3 h-3" /> {t.voiceUnavailable}
           </span>
         )}
       </div>
@@ -581,6 +708,13 @@ export default function Home() {
 
   const activePersonality = PERSONALITIES.find(p => p.id === personality)!;
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const t = UI_STRINGS[language];
+  const loadingStages = [
+    { icon: "✈️", text: t.loading[0] },
+    { icon: "📍", text: t.loading[1] },
+    { icon: "🖼", text: t.loading[2] },
+    { icon: "🎙", text: t.loading[3] },
+  ];
 
   /* ── Switch personality with auto-query ──────────────────── */
   const switchPersonality = (newId: ChatRequestPersonality) => {
@@ -612,7 +746,7 @@ export default function Home() {
   useEffect(() => {
     if (sendChat.isPending) {
       setLoadingStage(0);
-      loadingTimerRef.current = setInterval(() => setLoadingStage(s => Math.min(s + 1, LOADING_STAGES.length - 1)), 2000);
+      loadingTimerRef.current = setInterval(() => setLoadingStage(s => Math.min(s + 1, loadingStages.length - 1)), 2000);
     } else clearInterval(loadingTimerRef.current);
     return () => clearInterval(loadingTimerRef.current);
   }, [sendChat.isPending]);
@@ -703,7 +837,7 @@ export default function Home() {
 
         {/* ── Sidebar ──────────────────────────────────────── */}
         <aside className="shrink-0 w-56 hidden md:flex flex-col gap-1.5 p-4 border-r border-border/40 bg-background/40 backdrop-blur-sm overflow-y-auto">
-          <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest px-2 mb-1">Guide Mode</p>
+          <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest px-2 mb-1">{t.guideMode}</p>
           {PERSONALITIES.map(p => {
             const active = personality === p.id;
             return (
@@ -720,7 +854,7 @@ export default function Home() {
             );
           })}
           <div className="mt-auto pt-4 border-t border-border/30">
-            <p className="text-[10px] text-muted-foreground/40 text-center leading-relaxed">Speak a destination to get travel info, photos, map & voice guide.</p>
+            <p className="text-[10px] text-muted-foreground/40 text-center leading-relaxed">{t.sidebarHint}</p>
           </div>
         </aside>
 
@@ -752,10 +886,8 @@ export default function Home() {
                   <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-xl bg-card border-2 border-background flex items-center justify-center text-sm">{activePersonality.emoji}</div>
                 </div>
                 <div className="space-y-2">
-                  <h2 className="font-serif text-3xl font-bold">Where to next?</h2>
-                  <p className="text-muted-foreground text-sm max-w-xs">
-                    Speak or type a destination. Get travel info, photos, an interactive map, and a voice guide — all at once.
-                  </p>
+                  <h2 className="font-serif text-3xl font-bold">{t.heading}</h2>
+                  <p className="text-muted-foreground text-sm max-w-xs">{t.subheading}</p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 max-w-md">
                   {SAMPLE_PROMPTS.map(p => (
@@ -767,7 +899,7 @@ export default function Home() {
 
                 {/* Language picker */}
                 <div className="w-full max-w-sm">
-                  <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-3">🌐 Choose your language</p>
+                  <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-3">{t.chooseLang}</p>
                   <div className="grid grid-cols-4 gap-2">
                     {LANGUAGES.map(lang => (
                       <button
@@ -805,13 +937,13 @@ export default function Home() {
                 return (
                   <div key={msg.id} className="flex flex-row-reverse gap-2.5 msg-in">
                     <div className="flex flex-col items-end gap-1 max-w-[75%]">
-                      <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider px-1">You</span>
+                      <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider px-1">{t.you}</span>
                       <div className="bg-primary text-primary-foreground px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm text-sm leading-relaxed">{msg.text}</div>
                     </div>
                   </div>
                 );
               }
-              return <RichResponseCard key={msg.id} msg={msg} audio={audio} msgP={msgP} />;
+              return <RichResponseCard key={msg.id} msg={msg} audio={audio} msgP={msgP} t={t} />;
             })}
 
             {/* Loading */}
@@ -828,14 +960,14 @@ export default function Home() {
                         <span className="think-dot w-2 h-2 rounded-full bg-primary/90" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-foreground">{LOADING_STAGES[loadingStage].icon} {LOADING_STAGES[loadingStage].text}</p>
+                        <p className="text-xs font-medium text-foreground">{loadingStages[loadingStage].icon} {loadingStages[loadingStage].text}</p>
                         <div className="h-1 w-28 bg-muted rounded-full overflow-hidden mt-1">
                           <div className="h-full w-1/3 bg-primary/40 rounded-full" style={{ animation: "shimmer 1.4s ease-in-out infinite" }} />
                         </div>
                       </div>
                     </div>
                     <div className="flex gap-1 mt-3">
-                      {LOADING_STAGES.map((_, i) => (
+                      {loadingStages.map((_, i) => (
                         <div key={i} className={cn("h-1 flex-1 rounded-full transition-all duration-500", i <= loadingStage ? "bg-primary" : "bg-border")} />
                       ))}
                     </div>
@@ -853,7 +985,7 @@ export default function Home() {
               {isListening && (
                 <div className="flex items-center justify-center gap-2 py-1 text-primary text-sm font-medium">
                   <span className="flex items-end gap-0.5 h-4"><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/><span className="wave-bar"/></span>
-                  <span>Listening… speak your destination</span>
+                  <span>{t.listening}</span>
                 </div>
               )}
               <div className="flex items-center gap-3">
@@ -886,7 +1018,7 @@ export default function Home() {
                 </form>
               </div>
               <p className="text-[10px] text-muted-foreground/40 text-center">
-                {isListening ? "Tap mic again to cancel" : "🎙 Speak a destination  •  Enter to send  •  Get photos, map & voice guide"}
+                {isListening ? t.tapMicCancel : t.inputHint}
               </p>
             </div>
           </div>
