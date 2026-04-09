@@ -55,6 +55,30 @@ const SAMPLE_PROMPTS = [
   { icon: "🎒", text: "Backpacking across South-East Asia" },
 ];
 
+const LANGUAGES = [
+  { code: "en", flag: "🇬🇧", native: "English" },
+  { code: "de", flag: "🇩🇪", native: "Deutsch" },
+  { code: "es", flag: "🇪🇸", native: "Español" },
+  { code: "fr", flag: "🇫🇷", native: "Français" },
+  { code: "it", flag: "🇮🇹", native: "Italiano" },
+  { code: "pl", flag: "🇵🇱", native: "Polski" },
+  { code: "hi", flag: "🇮🇳", native: "हिन्दी" },
+  { code: "ko", flag: "🇰🇷", native: "한국어" },
+] as const;
+
+type LangCode = typeof LANGUAGES[number]["code"];
+
+const LANG_PLACEHOLDER: Record<LangCode, string> = {
+  en: 'try "Plan a trip to Switzerland"',
+  de: 'z.B. "Reise nach der Schweiz"',
+  es: 'p.ej. "Viaje a Suiza"',
+  fr: 'p.ex. "Voyage en Suisse"',
+  it: 'es. "Viaggio in Svizzera"',
+  pl: 'np. "Podróż do Szwajcarii"',
+  hi: '"स्विट्ज़रलैंड की यात्रा"',
+  ko: '예: "스위스 여행 계획"',
+};
+
 const LOADING_STAGES = [
   { icon: "✈️", text: "Planning your route…" },
   { icon: "📍", text: "Finding the best spots…" },
@@ -543,6 +567,7 @@ function RichResponseCard({ msg, audio, msgP }: {
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [personality, setPersonality] = useState<ChatRequestPersonality>("chill-friend");
+  const [language, setLanguage] = useState<LangCode>("en");
   const [inputValue, setInputValue] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [loadingStage, setLoadingStage] = useState(0);
@@ -571,7 +596,7 @@ export default function Home() {
       text: `${p.emoji} Switched to ${p.label} · ${loc}`,
     }]);
     setInputValue(""); audio.stop();
-    sendChat.mutate({ data: { message: query, personality: newId } }, {
+    sendChat.mutate({ data: { message: query, personality: newId, language } }, {
       onSuccess: (data) => {
         if (data.location) lastLocationRef.current = data.location;
         const msgId = (Date.now() + 1).toString();
@@ -597,7 +622,7 @@ export default function Home() {
     if (!("SpeechRecognition" in window) && !("webkitSpeechRecognition" in window)) return;
     const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
     const rec = new SR();
-    rec.continuous = false; rec.interimResults = true; rec.lang = "en-IN";
+    rec.continuous = false; rec.interimResults = true; rec.lang = language === "hi" ? "hi-IN" : language === "ko" ? "ko-KR" : language === "de" ? "de-DE" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "it" ? "it-IT" : language === "pl" ? "pl-PL" : "en-IN";
     rec.onresult = (e: any) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -609,7 +634,7 @@ export default function Home() {
     rec.onend = () => setIsListening(false);
     rec.onerror = (e: any) => { setIsListening(false); if (e.error !== "no-speech") toast({ title: "Mic error", description: "Could not access microphone.", variant: "destructive" }); };
     recognitionRef.current = rec;
-  }, []);
+  }, [language]);
 
   /* ── Auto-scroll ─────────────────────────────────────────── */
   useEffect(() => { scrollRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, sendChat.isPending]);
@@ -628,7 +653,7 @@ export default function Home() {
     if (!trimmed || sendChat.isPending) return;
     setMessages(prev => [...prev, { id: Date.now().toString(), role: "user", text: trimmed }]);
     setInputValue(""); audio.stop();
-    sendChat.mutate({ data: { message: trimmed, personality } }, {
+    sendChat.mutate({ data: { message: trimmed, personality, language } }, {
       onSuccess: (data) => {
         if (data.location) lastLocationRef.current = data.location;
         const msgId = (Date.now() + 1).toString();
@@ -739,6 +764,28 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+
+                {/* Language picker */}
+                <div className="w-full max-w-sm">
+                  <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest text-center mb-3">🌐 Choose your language</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {LANGUAGES.map(lang => (
+                      <button
+                        key={lang.code}
+                        onClick={() => setLanguage(lang.code)}
+                        className={cn(
+                          "flex flex-col items-center gap-1 px-2 py-2.5 rounded-xl border text-center transition-all duration-200",
+                          language === lang.code
+                            ? "bg-primary/10 border-primary/40 shadow-sm scale-105"
+                            : "bg-card border-border/40 hover:border-border hover:bg-card/70 opacity-60 hover:opacity-100"
+                        )}
+                      >
+                        <span className="text-2xl leading-none">{lang.flag}</span>
+                        <span className={cn("text-[10px] font-semibold leading-tight", language === lang.code ? "text-primary" : "text-muted-foreground")}>{lang.native}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
 
@@ -824,11 +871,12 @@ export default function Home() {
                 </div>
                 {/* Text input */}
                 <form onSubmit={e => { e.preventDefault(); submitText(inputValue); }} className="flex-1 flex items-center gap-2 bg-card border border-border/60 rounded-2xl pl-4 pr-2 py-2.5 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/30 transition-all">
+                  <span className="text-base leading-none shrink-0 select-none">{LANGUAGES.find(l => l.code === language)?.flag}</span>
                   <input
                     type="text"
                     value={inputValue}
                     onChange={e => setInputValue(e.target.value)}
-                    placeholder={isListening ? "Listening…" : `Ask ${activePersonality.label} — try "Plan a trip to Switzerland"`}
+                    placeholder={isListening ? "Listening…" : `Ask ${activePersonality.label} — ${LANG_PLACEHOLDER[language]}`}
                     disabled={isListening || sendChat.isPending}
                     className="flex-1 bg-transparent border-none outline-none text-sm placeholder:text-muted-foreground/50 disabled:opacity-60"
                   />

@@ -28,6 +28,8 @@ export interface ChatRequest {
   message: string;
   /** Travel guide personality mode */
   personality: ChatRequestPersonality;
+  /** BCP-47 language code for the response language (e.g. en, de, es, fr, hi, it, pl, ko) */
+  language?: string;
 }
 
 export interface TravelInfo {
