@@ -48,13 +48,6 @@ const PERSONALITIES: {
   { id: "map-mode",       label: "Map Mode",       emoji: "🗺",  icon: Map,      tagline: "Explore the interactive map",     iconBg: "bg-rose-100 dark:bg-rose-900/50",   iconColor: "text-rose-600 dark:text-rose-400",   activeBorder: "border-rose-300 dark:border-rose-700" },
 ];
 
-const SAMPLE_PROMPTS = [
-  { icon: "🏔", text: "Plan a trip to Switzerland" },
-  { icon: "🏖", text: "2 days in Bali on a budget" },
-  { icon: "🏯", text: "Historical tour of Kyoto" },
-  { icon: "🌿", text: "Hidden gems in Kerala" },
-  { icon: "🎒", text: "Backpacking across South-East Asia" },
-];
 
 const LANGUAGES = [
   { code: "en", flag: "🇬🇧", native: "English" },
@@ -80,6 +73,7 @@ const LANG_PLACEHOLDER: Record<LangCode, string> = {
   ko: '예: "스위스 여행 계획"',
 };
 
+type SamplePrompt = { icon: string; text: string };
 type UIStrings = {
   heading: string; subheading: string; chooseLang: string;
   guideMode: string; sidebarHint: string;
@@ -88,6 +82,7 @@ type UIStrings = {
   roadmapTitle: string; goHere: string; avoid: string;
   fullItinerary: string; scrollExplore: string; voiceUnavailable: string;
   loading: [string, string, string, string];
+  samplePrompts: [SamplePrompt, SamplePrompt, SamplePrompt, SamplePrompt, SamplePrompt];
 };
 
 const UI_STRINGS: Record<LangCode, UIStrings> = {
@@ -105,6 +100,13 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     fullItinerary: "Full Itinerary", scrollExplore: "Scroll & zoom to explore",
     voiceUnavailable: "Voice unavailable",
     loading: ["Planning your route…", "Finding the best spots…", "Curating photos & map…", "Preparing your voice guide…"],
+    samplePrompts: [
+      { icon: "🏔", text: "Plan a trip to Switzerland" },
+      { icon: "🏖", text: "2 days in Bali on a budget" },
+      { icon: "🏯", text: "Historical tour of Kyoto" },
+      { icon: "🌿", text: "Hidden gems in Kerala" },
+      { icon: "🎒", text: "Backpacking across South-East Asia" },
+    ],
   },
   de: {
     heading: "Wohin als nächstes?",
@@ -120,6 +122,13 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     fullItinerary: "Vollständiger Reiseplan", scrollExplore: "Scrollen & zoomen zum Erkunden",
     voiceUnavailable: "Sprache nicht verfügbar",
     loading: ["Route wird geplant…", "Beste Orte werden gesucht…", "Fotos & Karte werden vorbereitet…", "Sprachführer wird vorbereitet…"],
+    samplePrompts: [
+      { icon: "🏔", text: "Reise in die Schweiz planen" },
+      { icon: "🏖", text: "2 Tage auf Bali mit kleinem Budget" },
+      { icon: "🏯", text: "Historische Tour durch Kyoto" },
+      { icon: "🌿", text: "Verborgene Schätze in Kerala" },
+      { icon: "🎒", text: "Backpacking durch Südostasien" },
+    ],
   },
   es: {
     heading: "¿A dónde ir?",
@@ -135,6 +144,13 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     fullItinerary: "Itinerario completo", scrollExplore: "Desplaza y haz zoom para explorar",
     voiceUnavailable: "Voz no disponible",
     loading: ["Planificando tu ruta…", "Buscando los mejores lugares…", "Preparando fotos y mapa…", "Preparando tu guía de voz…"],
+    samplePrompts: [
+      { icon: "🏔", text: "Planear un viaje a Suiza" },
+      { icon: "🏖", text: "2 días en Bali con presupuesto bajo" },
+      { icon: "🏯", text: "Tour histórico por Kioto" },
+      { icon: "🌿", text: "Joyas ocultas en Kerala" },
+      { icon: "🎒", text: "Mochilero por el Sudeste Asiático" },
+    ],
   },
   fr: {
     heading: "Où aller ensuite ?",
@@ -150,6 +166,13 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     fullItinerary: "Itinéraire complet", scrollExplore: "Faites défiler et zoomez pour explorer",
     voiceUnavailable: "Voix indisponible",
     loading: ["Planification de l'itinéraire…", "Recherche des meilleurs endroits…", "Préparation des photos et carte…", "Préparation du guide vocal…"],
+    samplePrompts: [
+      { icon: "🏔", text: "Planifier un voyage en Suisse" },
+      { icon: "🏖", text: "2 jours à Bali avec petit budget" },
+      { icon: "🏯", text: "Visite historique de Kyoto" },
+      { icon: "🌿", text: "Trésors cachés du Kerala" },
+      { icon: "🎒", text: "Sac à dos en Asie du Sud-Est" },
+    ],
   },
   it: {
     heading: "Dove andare?",
@@ -165,6 +188,13 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     fullItinerary: "Itinerario completo", scrollExplore: "Scorri e ingrandisci per esplorare",
     voiceUnavailable: "Voce non disponibile",
     loading: ["Pianificazione del percorso…", "Ricerca dei migliori posti…", "Preparazione foto e mappa…", "Preparazione guida vocale…"],
+    samplePrompts: [
+      { icon: "🏔", text: "Pianifica un viaggio in Svizzera" },
+      { icon: "🏖", text: "2 giorni a Bali con budget basso" },
+      { icon: "🏯", text: "Tour storico di Kyoto" },
+      { icon: "🌿", text: "Gemme nascoste del Kerala" },
+      { icon: "🎒", text: "Zaino in spalla nel Sud-Est Asiatico" },
+    ],
   },
   pl: {
     heading: "Dokąd jedziesz?",
@@ -180,6 +210,13 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     fullItinerary: "Pełny plan podróży", scrollExplore: "Przewiń i powiększ, aby eksplorować",
     voiceUnavailable: "Głos niedostępny",
     loading: ["Planowanie trasy…", "Szukanie najlepszych miejsc…", "Przygotowanie zdjęć i mapy…", "Przygotowanie przewodnika głosowego…"],
+    samplePrompts: [
+      { icon: "🏔", text: "Zaplanuj podróż do Szwajcarii" },
+      { icon: "🏖", text: "2 dni na Bali z małym budżetem" },
+      { icon: "🏯", text: "Historyczna wycieczka po Kioto" },
+      { icon: "🌿", text: "Ukryte perełki Kerali" },
+      { icon: "🎒", text: "Podróż z plecakiem przez Azję Południowo-Wschodnią" },
+    ],
   },
   hi: {
     heading: "अब कहाँ जाएं?",
@@ -195,6 +232,13 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     fullItinerary: "पूरा यात्रा कार्यक्रम", scrollExplore: "देखने के लिए स्क्रॉल करें",
     voiceUnavailable: "वॉयस उपलब्ध नहीं",
     loading: ["रूट प्लान हो रहा है…", "बेहतरीन जगहें ढूंढ रहे हैं…", "फोटो और मैप तैयार हो रहे हैं…", "वॉयस गाइड तैयार हो रहा है…"],
+    samplePrompts: [
+      { icon: "🏔", text: "स्विट्ज़रलैंड की यात्रा प्लान करें" },
+      { icon: "🏖", text: "बजट में बाली में 2 दिन" },
+      { icon: "🏯", text: "क्योटो का ऐतिहासिक दौरा" },
+      { icon: "🌿", text: "केरल के छुपे हुए रत्न" },
+      { icon: "🎒", text: "दक्षिण-पूर्व एशिया में बैकपैकिंग" },
+    ],
   },
   ko: {
     heading: "다음 여행지는?",
@@ -210,6 +254,13 @@ const UI_STRINGS: Record<LangCode, UIStrings> = {
     fullItinerary: "전체 일정", scrollExplore: "스크롤하고 확대하여 탐색",
     voiceUnavailable: "음성 사용 불가",
     loading: ["경로 계획 중…", "최고의 명소 찾는 중…", "사진 & 지도 준비 중…", "음성 가이드 준비 중…"],
+    samplePrompts: [
+      { icon: "🏔", text: "스위스 여행 계획" },
+      { icon: "🏖", text: "발리 2일 저예산 여행" },
+      { icon: "🏯", text: "교토 역사 투어" },
+      { icon: "🌿", text: "케랄라의 숨겨진 보석" },
+      { icon: "🎒", text: "동남아시아 배낭여행" },
+    ],
   },
 };
 
@@ -909,7 +960,7 @@ export default function Home() {
                   <p className="text-muted-foreground text-sm max-w-xs">{t.subheading}</p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 max-w-md">
-                  {SAMPLE_PROMPTS.map(p => (
+                  {t.samplePrompts.map(p => (
                     <button key={p.text} onClick={() => submitText(p.text)} className="flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border/60 rounded-full text-xs font-medium text-foreground/80 hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all duration-200 shadow-sm">
                       <span>{p.icon}</span>{p.text}
                     </button>
